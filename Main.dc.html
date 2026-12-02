@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today and Morning Snapshot</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+--font-heading:'Lora',Georgia,serif;
+--font-body:'Inter',-apple-system,sans-serif;
+--color-lagoon:#05727A;
+--color-blueberry:#10262E;
+--color-ink-2:#4A6572;
+--color-surface:#FFFFFF;
+--color-bg:#F4F4F4;
+--color-paper:#FAF8F4;
+--color-rule:#D9D5CC;
+--color-line:#E3E6E6;
+--color-teal:#6CC1B6;
+--color-teal-light:#E4F2EC;
+--color-yellow:#F2B100;
+--color-yellow-soft:#F5D36B;
+--color-beige:#E8E0D0;
+--color-red:#F45B3E;
+--color-olive:#7A9F2D;
+--color-offwhite:#F9F7F4;
+--color-chat:#2F7078;
+--color-scrim:rgba(0,0,0,0.4);
+}
+body{margin:0;font-family:var(--font-body);color:var(--color-blueberry)}
+button{font-family:var(--font-body);color:inherit;cursor:pointer}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet-anim{animation:sheetUp .35s cubic-bezier(.2,.8,.2,1)}
+.scrim-anim{animation:fadeIn .25s ease}
+.scroll::-webkit-scrollbar{display:none}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.slide-anim{animation:slideIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dotBlink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes cardOut{to{transform:scale(.94);opacity:0}}
+@keyframes riseIn{from{transform:translateY(14px) scale(.95);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.card-out{animation:cardOut .3s ease-out forwards}
+.rise-in{animation:riseIn .6s .12s cubic-bezier(.2,.8,.2,1) both}
+.stack{flex-direction:column !important;overflow-x:visible !important;scroll-snap-type:none !important;cursor:default !important}
+.stack>div{flex:0 0 auto !important;width:100% !important}
+.only2,.only4{overflow-x:visible !important;scroll-snap-type:none !important;cursor:default !important}
+.only2>div:not(:nth-child(2)),.only4>div:not(:nth-child(4)){display:none !important}
+.only2>div,.only4>div{flex:0 0 auto !important;width:100% !important}
+@keyframes scoreIn{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.score-in{opacity:0;animation:scoreIn .5s 1.95s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes revealIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;animation:revealIn .45s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes coreGrow{0%,48%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes dotIn{0%{transform:translate(0,0) scale(1);opacity:1}28%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}52%{transform:translate(var(--ex),var(--ey)) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.2);opacity:0}}
+.orb{position:relative;display:block;flex:0 0 auto}
+.orb::after{content:'';position:absolute;inset:12%;border-radius:50%;background:#05727A}
+@keyframes ringPulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.35);opacity:0}}
+.core{fill:var(--color-lagoon);transform-box:fill-box;transform-origin:center;animation:coreGrow 2s cubic-bezier(.4,0,.2,1) both}
+.dot{fill:var(--color-lagoon);transform-box:fill-box;transform-origin:center;animation:dotIn 1.95s cubic-bezier(.45,0,.3,1) both}
+.ring{fill:none;stroke:var(--color-lagoon);stroke-width:3;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0;animation:ringPulse .7s ease-out forwards}
+.orig.sheet{background:#fff !important}
+.orig .sh-head{background:#fff !important;padding-bottom:10px !important;border-bottom:none !important}
+.orig .sh-eyebrow{font-size:11px !important;font-weight:500 !important;letter-spacing:0.08em !important}
+.orig .rd-text{padding:0 16px !important;text-align:center !important}
+.orig .rd-h1{margin:8px 0 0 !important;font-size:28px !important;line-height:1.2 !important;letter-spacing:0 !important}
+.orig .rd-p{margin:10px 0 0 !important;font-family:var(--font-body) !important;font-style:normal !important;font-size:15px !important;line-height:1.55 !important}
+.orig .hd-wrap{padding:0 16px !important}
+.orig .hd-h1{margin:22px 0 0 !important;font-size:26px !important;line-height:1.2 !important;letter-spacing:0 !important}
+.orig .mt-strip{margin-top:20px !important;height:72px !important;border:1px solid var(--color-line) !important;border-radius:20px !important}
+.orig .mt-label{font-size:15px !important;letter-spacing:0 !important;text-transform:none !important;color:var(--color-blueberry) !important}
+.orig .mt-val{font-family:var(--font-body) !important;font-size:14px !important;gap:6px !important}
+.orig .ct-a{font-family:var(--font-body) !important;font-size:14px !important;font-weight:600 !important}
+.orig .ct-b{font-family:var(--font-body) !important;font-size:16px !important;font-weight:600 !important}
+.orig .dr-wrap{margin:24px 16px 0 !important}
+.orig .dr-name{font-weight:600 !important;color:inherit !important}
+.orig .dr-val{font-family:var(--font-body) !important;font-size:15px !important;color:var(--color-ink-2) !important}
+.orig .dr-note{font-size:13px !important;color:inherit !important}
+.orig .en-wrap{margin:24px 16px 0 !important;padding:16px !important;border:1px solid var(--color-line) !important;border-radius:16px !important}
+.orig .en-h{font-family:var(--font-body) !important;font-size:15px !important;font-weight:600 !important;letter-spacing:0 !important;line-height:normal !important}
+.orig .rc-wrap{margin:24px 16px 0 !important;padding:16px !important;border-top:none !important;border-radius:16px !important;background:var(--color-bg) !important}
+.orig .rc-label{text-transform:none !important;font-size:13px !important;font-weight:600 !important;letter-spacing:0 !important;color:var(--color-blueberry) !important}
+.orig .rc-body{margin-top:12px !important;font-size:20px !important;line-height:1.3 !important;letter-spacing:0 !important}
+.orig .rc-ch{border:none !important}
+.msg{animation:msgIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes barGrow{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+@keyframes checkPop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:1}}
+.bars>div{animation:barGrow .75s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 50%}
+.bars>div:nth-child(1){animation-delay:.45s}
+.bars>div:nth-child(2){animation-delay:.52s}
+.bars>div:nth-child(4){animation-delay:.59s}
+.bars>div:nth-child(5){animation-delay:.66s}
+.bars>div:nth-child(6){animation-delay:.73s}
+.bars>div:nth-child(7){animation-delay:.80s}
+.bars>div:nth-child(8){animation-delay:.87s}
+.bars>div:nth-child(3),.bars>div:nth-child(9){animation:checkPop .4s cubic-bezier(.2,.8,.2,1) both}
+.bars>div:nth-child(3){animation-delay:1.25s}
+.bars>div:nth-child(9){animation-delay:1.55s}
+</style>
+</helmet>
+
+<div style="position:relative;display:flex;align-items:flex-start;justify-content:center;gap:80px;padding:80px;box-sizing:border-box;width:1230px;height:1004px;background:#EFEDE8;font-family:var(--font-body)">
+<aside aria-label="Prototype controls" style="flex:0 0 260px;width:260px;padding-top:60px">
+<button onClick="{{ restart }}" style="margin-top:0;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;padding:0 28px;border:1.5px solid #8F8B80;border-radius:9999px;background:transparent;color:#2F3D43;font-size:17px;font-weight:600"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9a6 6 0 1 1-2-4.5M15 2v4h-4" stroke="#2F3D43" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>Restart</button>
+</aside>
+<div style="position:relative;flex:0 0 390px;width:390px;height:844px;overflow:hidden;border-radius:30px;background:var(--color-bg);font-family:var(--font-body)">
+
+<!-- TODAY SCREEN -->
+<div class="scroll" style="position:absolute;inset:0;overflow-y:auto;background:var(--color-bg)">
+<div style="background:var(--color-surface);padding:0 16px 14px;box-shadow:0 2px 6px rgba(16,38,46,0.06)">
+<div style="display:flex;justify-content:space-between;align-items:center;height:48px;padding:6px 18px 0 18px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:600">9:41</span>
+<svg width="68" height="12" viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1" fill="#10262E"></rect><rect x="5" y="5" width="3" height="7" rx="1" fill="#10262E"></rect><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#10262E"></rect><rect x="15" y="0" width="3" height="12" rx="1" fill="#10262E"></rect><path d="M26 4.2a7.6 7.6 0 0 1 10 0M28.2 6.6a4.5 4.5 0 0 1 5.6 0" stroke="#10262E" stroke-width="1.8" fill="none" stroke-linecap="round"></path><circle cx="31" cy="9.5" r="1.4" fill="#10262E"></circle><rect x="42" y="0.5" width="22" height="11" rx="3.5" fill="#10262E"></rect><rect x="65" y="4" width="2" height="4" rx="1" fill="#10262E"></rect></svg>
+</div>
+<div style="display:flex;align-items:center;gap:16px;height:44px;margin-top:4px">
+<img src="./assets/d1a72912870f2d0e45598af074d2b42a.png" alt="Profile" style="width:34px;height:34px;border-radius:50%;object-fit:cover;display:block">
+<div style="display:flex;align-items:center;gap:6px;font-size:21px;font-weight:500">
+<img src="./assets/5b751f95931a3db91de9563bb9582a57.png" alt="" style="width:21px;height:23px;display:block">500
+</div>
+<div style="display:flex;align-items:center;gap:4px;font-size:21px;font-weight:500">
+<img src="./assets/bef41e3c15e4e283075c484741b5c6a3.png" alt="" style="width:20px;height:24px;display:block">12
+</div>
+<div style="flex:1"></div>
+<img src="./assets/85e13693c3e55860fb9fd2456381fd87.png" alt="Messages" style="width:29px;height:27px;display:block">
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:14px;padding:0 4px">
+<div style="width:46px;text-align:center"><div style="width:31px;height:31px;margin:0 auto;border-radius:50%;background:conic-gradient(var(--color-yellow) 0 70%,var(--color-beige) 0)"></div><div style="margin-top:12px;font-size:12px;color:var(--color-ink-2)">M</div></div>
+<div style="width:46px;text-align:center"><div style="width:31px;height:31px;margin:0 auto;border-radius:50%;background:var(--color-beige)"></div><div style="margin-top:12px;font-size:12px;color:var(--color-ink-2)">T</div></div>
+<div style="width:46px;text-align:center"><div style="width:31px;height:31px;margin:0 auto;border-radius:50%;background:var(--color-yellow);color:#fff;font-weight:600;font-size:18px;line-height:31px">Y</div><div style="margin-top:12px;font-size:12px;color:var(--color-ink-2)">W</div></div>
+<div style="width:46px;text-align:center"><div style="width:41px;height:41px;margin:-5px auto 0;border-radius:50%;border:2px solid var(--color-teal);box-sizing:border-box;display:flex;align-items:center;justify-content:center"><div style="width:31px;height:31px;border-radius:50%;background:conic-gradient(var(--color-yellow) 0 55%,var(--color-beige) 0)"></div></div><div style="margin-top:7px;font-size:12px;font-weight:600">T</div></div>
+<div style="width:46px;text-align:center"><div style="width:31px;height:31px;margin:0 auto;border-radius:50%;background:#F1F1F1"></div><div style="margin-top:12px;font-size:12px;color:#6B7F87">F</div></div>
+<div style="width:46px;text-align:center"><div style="width:31px;height:31px;margin:0 auto;border-radius:50%;background:#F1F1F1"></div><div style="margin-top:12px;font-size:12px;color:#6B7F87">S</div></div>
+<div style="width:46px;text-align:center"><div style="width:31px;height:31px;margin:0 auto;border-radius:50%;background:#F1F1F1"></div><div style="margin-top:12px;font-size:12px;color:#6B7F87">S</div></div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px">
+<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;letter-spacing:0.02em">CALORIES
+<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 3h14M1 7h14M1 11h14" stroke="#10262E" stroke-width="1.4"></path><circle cx="10.5" cy="3" r="1.8" fill="#fff" stroke="#10262E" stroke-width="1.4"></circle><circle cx="5" cy="7" r="1.8" fill="#fff" stroke="#10262E" stroke-width="1.4"></circle><circle cx="9" cy="11" r="1.8" fill="#fff" stroke="#10262E" stroke-width="1.4"></circle></svg></div>
+<span style="font-size:12px;color:#6B7F87;letter-spacing:0.02em">Weight Loss Zone</span>
+</div>
+<div style="position:relative;margin-top:10px;height:12px;border-radius:6px;background:#F1F1F1">
+<div style="width:151px;height:12px;border-radius:6px;background:var(--color-teal)"></div>
+<div style="position:absolute;left:276px;top:-4px;width:44px;height:20px;border:1px solid #C9CFCF;border-bottom:none;border-radius:3px 3px 0 0;box-sizing:border-box"></div>
+<div style="position:absolute;left:277px;top:0;width:42px;height:12px;background:linear-gradient(90deg,#BFE3DA,#D4E6B8)"></div>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:#6B7F87"><span style="color:var(--color-blueberry);font-weight:500">595 cal</span><span style="margin-right:6px">1,300&nbsp;&nbsp;&nbsp;1,500</span></div>
+<div style="display:flex;justify-content:center;gap:8px;margin-top:14px"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-blueberry)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--color-beige)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--color-beige)"></span></div>
+</div>
+
+<div style="padding:32px 16px 120px">
+<!-- Insight cards -->
+<div style="display:grid">
+<sc-if value="{{ showSnap }}" hint-placeholder-val="{{ true }}">
+<div class="{{ snapClass }}" style="grid-area:1/1;align-self:start;z-index:2;position:relative;padding-bottom:20px">
+<div style="position:absolute;left:14px;right:-10px;top:14px;bottom:12px;border-radius:18px;background:var(--color-surface);box-shadow:0 1px 4px rgba(16,38,46,0.14)"></div>
+<div style="position:absolute;left:8px;right:-6px;top:10px;bottom:17px;border-radius:18px;background:var(--color-surface);box-shadow:0 1px 4px rgba(16,38,46,0.14)"></div>
+<button onClick="{{ openSheet }}" aria-label="Open morning snapshot insights" style="position:relative;display:block;width:100%;text-align:left;border:none;background:var(--color-surface);border-radius:18px;padding:16px 76px 16px 20px;box-shadow:0 2px 8px rgba(16,38,46,0.12);box-sizing:border-box">
+<span style="display:block;font-size:11px;font-weight:600;letter-spacing:0.04em;color:var(--color-lagoon)">MORNING SNAPSHOT</span>
+<span style="display:block;margin-top:7px;font-size:15px;font-weight:600;color:var(--color-blueberry)">Slept 8 hrs · Ready to go</span>
+<span style="display:inline-block;margin-top:12px;border:1.5px solid var(--color-blueberry);border-radius:9999px;padding:6px 14px;font-size:15px;font-weight:500">See insights</span>
+</button>
+<button onClick="{{ dismissSnap }}" aria-label="Dismiss morning snapshot" style="position:absolute;right:16px;top:36px;width:44px;height:44px;border-radius:50%;border:none;background:#F1F1F1;display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.5l5 5L19 6" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</div>
+</sc-if>
+<sc-if value="{{ showWorkout }}" hint-placeholder-val="{{ false }}">
+<div class="{{ workoutClass }}" style="grid-area:1/1;align-self:start;position:relative;padding-bottom:20px">
+<div style="position:relative;background:var(--color-surface);border-radius:18px;padding:16px 76px 16px 20px;box-shadow:0 2px 8px rgba(16,38,46,0.12);box-sizing:border-box">
+<span style="display:block;font-size:11px;font-weight:600;letter-spacing:0.04em;color:var(--color-lagoon)">INSIGHT</span>
+<span style="display:block;margin-top:7px;font-size:15px;font-weight:600;color:var(--color-blueberry)">Workout detected - 30 min run</span>
+<button style="display:inline-block;margin-top:12px;border:1.5px solid var(--color-blueberry);border-radius:9999px;background:transparent;padding:6px 14px;font-size:15px;font-weight:500;color:var(--color-blueberry)">See insights</button>
+</div>
+<button onClick="{{ dismissWorkout }}" aria-label="Dismiss workout insight" style="position:absolute;right:16px;top:36px;width:44px;height:44px;border-radius:50%;border:none;background:#F1F1F1;display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.5l5 5L19 6" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</div>
+</sc-if>
+</div>
+
+<h2 style="margin:16px 0 20px 4px;font-family:var(--font-heading);font-weight:400;font-size:24px">Today’s Plan</h2>
+
+<!-- Learn card -->
+<div style="position:relative;overflow:hidden;background:var(--color-surface);border-radius:18px;height:164px;box-shadow:0 2px 8px rgba(16,38,46,0.1)">
+<img src="./assets/de282216c67d1ea0ee97ff1b84e165ee.png" alt="" style="position:absolute;left:0;top:13px;width:70px;height:94px">
+<div style="position:absolute;left:92px;top:44px">
+<div style="font-size:16px;font-weight:600">Learn more</div>
+<div style="margin-top:2px;font-family:var(--font-heading);font-size:20px">Welcome!</div>
+</div>
+<div style="position:absolute;left:16px;right:16px;top:116px;border-top:1px solid #EEF0F0"></div>
+<div style="position:absolute;left:16px;top:128px;display:flex;align-items:center;gap:6px;color:var(--color-ink-2);font-size:15px">
+<svg width="100" height="18" viewBox="0 0 100 18" aria-hidden="true"><g fill="none" stroke="#6B7F87" stroke-width="1.2" stroke-linejoin="round"><path d="M9 1l8 8-8 8-8-8z"></path><path d="M29 1l8 8-8 8-8-8z"></path><path d="M49 1l8 8-8 8-8-8z"></path><path d="M69 1l8 8-8 8-8-8z"></path><path d="M89 1l8 8-8 8-8-8z"></path></g></svg>
+<span style="margin-left:6px">5 lessons today</span></div>
+</div>
+
+<div style="margin-top:16px;display:flex;align-items:center;gap:16px;height:80px;padding:0 16px;box-sizing:border-box;background:var(--color-surface);border-radius:18px;box-shadow:0 2px 8px rgba(16,38,46,0.1)">
+<img src="./assets/cc616f731384ecc4c5f72b5e87c4e56b.png" alt="" style="width:52px;height:52px;display:block">
+<span style="font-size:17px;font-weight:600">Track your weight</span></div>
+
+<div style="margin-top:16px;display:flex;align-items:center;gap:16px;height:80px;padding:0 16px;box-sizing:border-box;background:var(--color-surface);border-radius:18px;box-shadow:0 2px 8px rgba(16,38,46,0.1)">
+<img src="./assets/58cc987ed6ff02656e0ac2b6e668d9fc.png" alt="" style="width:52px;height:52px;display:block">
+<span style="font-size:17px;font-weight:600">Log your meals</span></div>
+
+<div style="margin-top:16px;display:flex;align-items:flex-start;gap:16px;height:110px;padding:16px;box-sizing:border-box;background:var(--color-surface);border-radius:18px;box-shadow:0 2px 8px rgba(16,38,46,0.1)">
+<img src="./assets/871061cd40f51ac294f58997b95620e3.png" alt="" style="width:52px;height:52px;display:block">
+<span style="margin-top:12px;font-size:17px;font-weight:600">Get your steps in</span></div>
+</div>
+</div>
+
+<!-- Bottom nav -->
+<div style="position:absolute;left:17px;right:17px;bottom:28px;height:64px;border-radius:9999px;background:var(--color-surface);box-shadow:0 2px 14px rgba(16,38,46,0.16);display:flex;align-items:center;justify-content:space-around;padding:0 6px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;color:#C8391F;font-size:12px"><img src="./assets/f41387544b2c429e41c28a4b0994b758.png" alt="" style="width:33px;height:29px;display:block">Today</div>
+<button onClick="{{ goHealth }}" style="background:none;border:none;padding:0;color:inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;font-size:12px"><img src="./assets/6b6ea27de907df14534d67d32b2bd8f0.png" alt="" style="width:28px;height:26px;display:block">Health</button>
+<div style="display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;font-size:12px"><img src="./assets/6be3c1634325b21267f20b3efd2224a6.png" alt="" style="width:27px;height:27px;display:block">Care</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;font-size:12px"><img src="./assets/6d9e6fbdfa8011bc3d775686a88220ca.png" alt="" style="width:28px;height:26px;display:block">Explore</div>
+</div>
+
+<!-- INSIGHT SHEET -->
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<div class="scrim-anim" style="position:absolute;inset:0;background:var(--color-scrim)"></div>
+<div class="sheet-anim scroll sheet {{ styleCls }}" style="position:absolute;left:0;right:0;top:{{ sheetTop }}px;bottom:0;background:var(--color-paper);border-radius:20px 20px 0 0;overflow-y:auto">
+<div class="sh-head" style="position:sticky;top:0;z-index:5;background:var(--color-paper);padding-bottom:14px;border-radius:20px 20px 0 0">
+<div style="display:flex;justify-content:center;padding-top:8px"><span style="width:50px;height:4px;border-radius:2px;background:#DADDDD"></span></div>
+
+<div class="sh-eyebrow" style="position:relative;display:flex;justify-content:center;align-items:center;margin-top:28px;font-size:10.5px;font-weight:600;letter-spacing:0.16em;color:var(--color-blueberry)">
+<span>MORNING SNAPSHOT</span>
+<button onClick="{{ closeSheet }}" aria-label="Close" style="position:absolute;right:16px;top:-14px;width:30px;height:30px;border-radius:50%;border:none;background:#F1F1F1;display:flex;align-items:center;justify-content:center;padding:0"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="#10262E" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+</div>
+</div>
+
+<sc-if value="{{ showReadiness }}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;height:262px;overflow:visible;margin-top:4px">
+<svg viewBox="0 0 1000 800" aria-hidden="true" style="position:absolute;left:-5px;top:-30px;width:400px;height:320px;overflow:visible">
+<circle class="ring" cx="500" cy="400" r="230" style="animation-delay:2.1s"></circle>
+<circle class="ring" cx="500" cy="400" r="230" style="animation-delay:2.75s"></circle>
+<circle class="core" cx="500" cy="400" r="230"></circle>
+<circle class="dot" cx="778" cy="129" r="13" style="--dx:23px;--dy:25px;--ex:23px;--ey:31px;--tx:-278px;--ty:271px;animation-delay:0.15s"></circle>
+<circle class="dot" cx="199" cy="159" r="13" style="--dx:-10px;--dy:-11px;--ex:31px;--ey:26px;--tx:301px;--ty:241px;animation-delay:0.11s"></circle>
+<circle class="dot" cx="572" cy="183" r="13" style="--dx:-11px;--dy:-22px;--ex:23px;--ey:4px;--tx:-72px;--ty:217px;animation-delay:0.03s"></circle>
+<circle class="dot" cx="494" cy="243" r="13" style="--dx:34px;--dy:-29px;--ex:16px;--ey:23px;--tx:6px;--ty:157px;animation-delay:0.11s"></circle>
+<circle class="dot" cx="332" cy="245" r="13" style="--dx:-14px;--dy:-33px;--ex:33px;--ey:-26px;--tx:168px;--ty:155px;animation-delay:0.01s"></circle>
+<circle class="dot" cx="808" cy="277" r="13" style="--dx:-10px;--dy:-4px;--ex:-31px;--ey:25px;--tx:-308px;--ty:123px;animation-delay:0.06s"></circle>
+<circle class="dot" cx="177" cy="341" r="13" style="--dx:-9px;--dy:32px;--ex:-5px;--ey:3px;--tx:323px;--ty:59px;animation-delay:0.08s"></circle>
+<circle class="dot" cx="630" cy="341" r="13" style="--dx:-24px;--dy:24px;--ex:1px;--ey:18px;--tx:-130px;--ty:59px;animation-delay:0.17s"></circle>
+<circle class="dot" cx="180" cy="379" r="13" style="--dx:-24px;--dy:-2px;--ex:6px;--ey:-5px;--tx:320px;--ty:21px;animation-delay:0.09s"></circle>
+<circle class="dot" cx="71" cy="416" r="13" style="--dx:-31px;--dy:-26px;--ex:-21px;--ey:17px;--tx:429px;--ty:-16px;animation-delay:0.02s"></circle>
+<circle class="dot" cx="379" cy="463" r="13" style="--dx:3px;--dy:15px;--ex:-26px;--ey:-32px;--tx:121px;--ty:-63px;animation-delay:0.15s"></circle>
+<circle class="dot" cx="428" cy="495" r="13" style="--dx:-34px;--dy:-7px;--ex:-8px;--ey:-28px;--tx:72px;--ty:-95px;animation-delay:0.08s"></circle>
+<circle class="dot" cx="321" cy="504" r="13" style="--dx:16px;--dy:19px;--ex:-25px;--ey:-9px;--tx:179px;--ty:-104px;animation-delay:0.13s"></circle>
+<circle class="dot" cx="655" cy="506" r="13" style="--dx:0px;--dy:9px;--ex:-23px;--ey:5px;--tx:-155px;--ty:-106px;animation-delay:0.06s"></circle>
+<circle class="dot" cx="702" cy="525" r="13" style="--dx:18px;--dy:-19px;--ex:-17px;--ey:-3px;--tx:-202px;--ty:-125px;animation-delay:0.13s"></circle>
+<circle class="dot" cx="528" cy="557" r="13" style="--dx:-33px;--dy:-27px;--ex:25px;--ey:28px;--tx:-28px;--ty:-157px;animation-delay:0.03s"></circle>
+<circle class="dot" cx="664" cy="584" r="13" style="--dx:-10px;--dy:23px;--ex:31px;--ey:-10px;--tx:-164px;--ty:-184px;animation-delay:0.17s"></circle>
+<circle class="dot" cx="264" cy="588" r="13" style="--dx:-18px;--dy:19px;--ex:15px;--ey:-20px;--tx:236px;--ty:-188px;animation-delay:0.07s"></circle>
+<circle class="dot" cx="761" cy="603" r="13" style="--dx:-7px;--dy:-34px;--ex:0px;--ey:4px;--tx:-261px;--ty:-203px;animation-delay:0.17s"></circle>
+<circle class="dot" cx="615" cy="609" r="13" style="--dx:-32px;--dy:-8px;--ex:-11px;--ey:16px;--tx:-115px;--ty:-209px;animation-delay:0.17s"></circle>
+<circle class="dot" cx="225" cy="619" r="13" style="--dx:-22px;--dy:-29px;--ex:-16px;--ey:-7px;--tx:275px;--ty:-219px;animation-delay:0.08s"></circle>
+<circle class="dot" cx="324" cy="620" r="13" style="--dx:-33px;--dy:8px;--ex:3px;--ey:15px;--tx:176px;--ty:-220px;animation-delay:0.01s"></circle>
+<circle class="dot" cx="353" cy="624" r="13" style="--dx:-23px;--dy:-8px;--ex:-3px;--ey:-33px;--tx:147px;--ty:-224px;animation-delay:0.1s"></circle>
+<circle class="dot" cx="769" cy="631" r="13" style="--dx:13px;--dy:24px;--ex:-18px;--ey:27px;--tx:-269px;--ty:-231px;animation-delay:0.15s"></circle>
+<circle class="dot" cx="488" cy="634" r="13" style="--dx:-17px;--dy:15px;--ex:-11px;--ey:-15px;--tx:12px;--ty:-234px;animation-delay:0.06s"></circle>
+<circle class="dot" cx="388" cy="697" r="13" style="--dx:-5px;--dy:-3px;--ex:-10px;--ey:-14px;--tx:112px;--ty:-297px;animation-delay:0.13s"></circle>
+</svg>
+<div class="score-in" style="position:absolute;left:50%;top:130px;text-align:center;color:#fff">
+<div style="font-size:11px;font-weight:600;letter-spacing:0.1em">READINESS</div>
+<div style="margin-top:2px;font-family:var(--font-heading);font-size:78px;line-height:1">4<span style="font-size:28px">/10</span></div>
+</div>
+</div>
+<div class="reveal rd-text" style="padding:0 20px;text-align:left;animation-delay:2.1s">
+<h1 class="rd-h1" style="margin:12px 0 0;font-family:var(--font-heading);font-weight:400;font-size:34px;line-height:1.12;letter-spacing:-0.015em">Despite a good sleep score, your readiness is still low.</h1>
+<p class="rd-p" style="margin:14px 0 0;font-size:16px;line-height:1.55;color:var(--color-ink-2)">Late nights Thursday to Sunday may be why 8 hours didn’t fully recharge you.</p>
+<sc-if value="{{ isEditorial }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-top:12px;border-top:1px solid var(--color-rule)"><span style="font-size:10.5px;font-weight:600;letter-spacing:0.14em;color:#56656B">SLEEP SCORE</span><span style="font-family:var(--font-heading);font-size:22px;color:var(--color-blueberry)">8<span style="font-size:14px;color:#56656B">/10</span></span></div>
+</sc-if>
+<sc-if value="{{ isOriginal }}" hint-placeholder-val="{{ false }}">
+<div style="display:inline-flex;align-items:center;margin-top:14px;padding:6px 14px;border:1px solid var(--color-line);border-radius:9999px;font-size:13px;color:#4A5A60"><span>Sleep score <b style="font-weight:600;color:var(--color-blueberry)">8/10</b></span></div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ showHead }}" hint-placeholder-val="{{ true }}">
+<div class="hd-wrap" style="padding:0 20px">
+<h1 class="hd-h1" style="margin:24px 0 0;font-family:var(--font-heading);font-weight:400;font-size:32px;line-height:1.14;letter-spacing:-0.015em">You slept a solid 8 hrs, but your body needs rest.</h1>
+<p class="rd-p" style="margin:14px 0 0;font-size:16px;line-height:1.55;color:var(--color-ink-2)">Your body recovers best on a steady schedule. Late nights Thursday to Sunday may be why 8 hours didn’t fully recharge you.</p>
+
+<div style="margin-top:22px;display:flex;align-items:center;height:84px;border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface);box-sizing:border-box">
+<div style="flex:1;display:flex;align-items:center;gap:14px;padding-left:16px">
+<div style="position:relative;width:52px;height:52px;flex:0 0 auto"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" style="position:absolute;inset:0"><g transform="rotate(135 26 26)" fill="none" stroke-width="5" stroke-linecap="round"><circle cx="26" cy="26" r="21" stroke="#E8E8E6" stroke-dasharray="98.96 131.95"></circle><circle cx="26" cy="26" r="21" stroke="#05727A" stroke-dasharray="79.17 131.95"></circle></g></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-size:22px;font-weight:500;color:var(--color-blueberry)">8</div></div>
+<div><div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:var(--color-blueberry);text-transform:uppercase">Sleep</div><div style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--color-ink-2)"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 12l4.5-4.5 3 3L14 3M10 3h4v4" stroke="#05727A" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>vs recent</div></div>
+</div>
+<div style="width:1px;height:48px;background:var(--color-line)"></div>
+<div style="flex:1;display:flex;align-items:center;gap:14px;padding-left:20px">
+<div style="position:relative;width:52px;height:52px;flex:0 0 auto"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" style="position:absolute;inset:0"><g transform="rotate(135 26 26)" fill="none" stroke-width="5" stroke-linecap="round"><circle cx="26" cy="26" r="21" stroke="#E8E8E6" stroke-dasharray="98.96 131.95"></circle><circle cx="26" cy="26" r="21" stroke="#D9607A" stroke-dasharray="39.58 131.95"></circle></g></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-size:22px;font-weight:500;color:var(--color-blueberry)">4</div></div>
+<div><div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:var(--color-blueberry);text-transform:uppercase">Readiness</div><div style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--color-ink-2)"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 2l4.5 4.5 3-3L14 11M10 11h4V7" stroke="#05727A" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>vs recent</div></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- Sleep regularity card -->
+<sc-if value="{{ showCards }}" hint-placeholder-val="{{ true }}">
+<div id="carousel" class="scroll {{ cardsClass }}" onScroll="{{ onCarouselScroll }}" onMouseDown="{{ onDown }}" onMouseMove="{{ onMove }}" onMouseUp="{{ onUp }}" onMouseLeave="{{ onUp }}" style="animation-delay:2.25s;display:flex;gap:12px;overflow-x:auto;margin-top:14px;padding:0 16px;scroll-snap-type:x mandatory;scroll-padding:0 16px;cursor:grab;user-select:none;-webkit-user-select:none">
+<!-- Time asleep card -->
+<div style="position:relative;flex:0 0 358px;scroll-snap-align:start;height:335px;border:1px solid var(--color-line);border-radius:20px;box-sizing:border-box;background:var(--color-surface);overflow:hidden">
+<div class="ct-b" style="position:absolute;left:16px;top:26px;font-family:var(--font-heading);font-size:19px;font-weight:500;color:#1F3F47">Time asleep</div>
+<div style="position:absolute;left:16px;top:54px;font-family:var(--font-heading);font-size:46px;line-height:1">8 <span style="font-family:var(--font-body);font-size:15px;color:#6B7F87;font-weight:500">hrs</span></div>
+<div style="position:absolute;left:16px;top:102px;font-size:14px">1 hr longer than your usual 7 hours</div>
+<div style="position:absolute;left:16px;right:16px;top:174px;border-top:1px dashed #9AA7AB"></div>
+<div style="position:absolute;left:16px;right:16px;top:275px;border-top:1px solid #C9CFCF"></div>
+<div style="position:absolute;left:21px;top:187px;width:27px;height:88px;border-radius:14px 14px 0 0;background:var(--color-teal)"></div>
+<div style="position:absolute;left:69px;top:177px;width:27px;height:98px;border-radius:14px 14px 0 0;background:var(--color-lagoon)"></div>
+<div style="position:absolute;left:117px;top:199px;width:27px;height:76px;border-radius:14px 14px 0 0;background:var(--color-teal)"></div>
+<div style="position:absolute;left:165px;top:173px;width:27px;height:102px;border-radius:14px 14px 0 0;background:var(--color-lagoon)"></div>
+<div style="position:absolute;left:213px;top:210px;width:27px;height:65px;border-radius:14px 14px 0 0;background:var(--color-teal)"></div>
+<div style="position:absolute;left:262px;top:159px;width:27px;height:116px;border-radius:14px 14px 0 0;background:var(--color-lagoon)"></div>
+<div style="position:absolute;left:310px;top:269px;width:27px;height:6px;border-radius:6px 6px 0 0;background:#EDEDED"></div>
+<div style="position:absolute;left:21px;top:162px;width:27px;text-align:center;font-size:14px;color:#4A6572">6</div>
+<div style="position:absolute;left:69px;top:146px;width:27px;text-align:center;font-size:14px;color:#4A6572">7</div>
+<div style="position:absolute;left:117px;top:174px;width:27px;text-align:center;font-size:14px;color:#4A6572">6</div>
+<div style="position:absolute;left:165px;top:142px;width:27px;text-align:center;font-size:14px;color:#4A6572">7</div>
+<div style="position:absolute;left:213px;top:181px;width:27px;text-align:center;font-size:14px;color:#4A6572">5</div>
+<div style="position:absolute;left:262px;top:126px;width:27px;text-align:center;font-size:14px;font-weight:600;color:var(--color-blueberry)">8</div>
+<div style="position:absolute;left:0;right:0;top:279px;font-size:12px;color:#4A6572">
+<span style="position:absolute;left:30px">T</span><span style="position:absolute;left:78px">W</span><span style="position:absolute;left:126px">T</span><span style="position:absolute;left:174px">F</span><span style="position:absolute;left:222px">S</span><span style="position:absolute;left:271px">S</span><span style="position:absolute;left:319px">M</span>
+</div>
+</div>
+
+
+<div style="position:relative;flex:0 0 358px;scroll-snap-align:start;height:335px;border:1px solid var(--color-line);border-radius:20px;box-sizing:border-box;background:var(--color-surface);padding:22px 16px">
+<div class="ct-a" style="font-family:var(--font-heading);font-size:19px;font-weight:500">Sleep regularity</div>
+<div style="margin-top:16px;font-family:var(--font-heading);font-size:30px;line-height:1">10:30 <span style="font-size:13px">pm -</span> 6:30 <span style="font-size:13px">am</span></div>
+<div style="margin-top:8px;font-size:13px">Your usual 11pm - 6am</div>
+<div style="position:relative;margin-top:36px;height:124px">
+<div style="position:absolute;left:34px;right:0;top:0;height:80px;background:#F1F7EC;border-top:1px dashed #A9C3B8;border-bottom:1px dashed #A9C3B8;box-sizing:border-box"></div>
+<span style="position:absolute;left:0;top:-7px;font-size:11px">11p</span>
+<span style="position:absolute;left:0;top:27px;font-size:11px">2a</span>
+<span style="position:absolute;left:0;top:73px;font-size:11px">6a</span>
+<span style="position:absolute;left:0;top:119px;font-size:11px">10a</span>
+<div style="position:absolute;left:34px;right:0;top:134px;border-top:1px solid var(--color-line)"></div>
+<div class="bars" style="position:absolute;left:34px;right:0;top:0;height:124px">
+<div style="position:absolute;left:4px;top:11px;width:21px;height:74px;border-radius:11px;background:var(--color-lagoon)"></div>
+<div style="position:absolute;left:51px;top:0px;width:21px;height:80px;border-radius:11px;background:var(--color-olive)"></div>
+<div style="position:absolute;left:51px;top:59px;width:21px;height:21px;border-radius:50%;background:var(--color-olive);display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.7 2.7L10 3.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<div style="position:absolute;left:92px;top:40px;width:21px;height:47px;border-radius:11px;background:var(--color-lagoon)"></div>
+<div style="position:absolute;left:137px;top:11px;width:21px;height:94px;border-radius:11px;background:var(--color-lagoon)"></div>
+<div style="position:absolute;left:183px;top:23px;width:21px;height:92px;border-radius:11px;background:var(--color-lagoon)"></div>
+<div style="position:absolute;left:226px;top:2px;width:21px;height:113px;border-radius:11px;background:var(--color-lagoon)"></div>
+<div style="position:absolute;left:266px;top:-5.7px;width:21px;height:91.4px;border-radius:11px;background:var(--color-olive)"></div>
+<div style="position:absolute;left:266px;top:64.7px;width:21px;height:21px;border-radius:50%;background:var(--color-olive);display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.7 2.7L10 3.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+</div>
+<div style="position:absolute;left:34px;right:0;top:146px;height:14px;font-size:12px">
+<span style="position:absolute;left:10px">T</span><span style="position:absolute;left:57px">W</span><span style="position:absolute;left:103px">T</span><span style="position:absolute;left:147px">F</span><span style="position:absolute;left:190px">S</span><span style="position:absolute;left:232px">S</span><span style="position:absolute;left:271px">M</span>
+</div>
+</div>
+</div>
+
+<!-- Sleep stages card -->
+<div style="position:relative;flex:0 0 358px;scroll-snap-align:start;height:335px;border:1px solid var(--color-line);border-radius:20px;box-sizing:border-box;background:var(--color-surface);overflow:hidden">
+<div class="ct-b" style="position:absolute;left:16px;top:26px;font-family:var(--font-heading);font-size:19px;font-weight:500;color:#1F3F47">Sleep stages</div>
+<div style="position:absolute;left:16px;top:54px;font-family:var(--font-heading);font-size:46px;line-height:1">7 <span style="font-family:var(--font-body);font-size:15px;color:#6B7F87;font-weight:500">awakenings</span></div>
+<div style="position:absolute;left:16px;top:101px;font-size:14px">+5 more awakenings compared to your usual 2</div>
+<svg style="position:absolute;left:0;top:0" width="358" height="295" viewBox="0 0 358 295" aria-label="Sleep stages chart: 7 awakenings overnight" role="img">
+<g stroke="#C9CFCF" stroke-width="1" stroke-dasharray="4 3"><line x1="41" y1="130" x2="340" y2="130"></line><line x1="41" y1="165" x2="340" y2="165"></line><line x1="41" y1="204" x2="340" y2="204"></line></g>
+<line x1="41" y1="247" x2="340" y2="247" stroke="#C9CFCF"></line>
+<line x1="41" y1="122" x2="41" y2="250" stroke="#C9CFCF"></line>
+<g font-family="Inter,sans-serif" font-size="11" fill="#1F3F47" text-anchor="end"><text x="37" y="134">Awake</text><text x="37" y="169">REM</text><text x="37" y="208">Light</text><text x="37" y="251">Deep</text></g>
+<polyline fill="none" stroke="#10262E" stroke-width="1" stroke-dasharray="2 2" points="81,204 82,247 92,247 100,130 108,130 112,204 121,204 127,165 147,165 148,130 155,130 157,204 168,204 169,130 176,130 179,247 191,247 192,204 205,204 210,130 218,130 223,204 232,204 232,130 240,130 241,165 256,165 256,130 264,130 265,204 276,204 279,247 286,247 299,204 316,204 320,165 327,165 331,130 339,130"></polyline>
+<g stroke-width="5" stroke-linecap="butt">
+<line x1="41" y1="204" x2="81" y2="204" stroke="#A8DDD2"></line>
+<line x1="82" y1="247" x2="92" y2="247" stroke="#6CC1B6"></line>
+<line x1="100" y1="130" x2="108" y2="130" stroke="#E6B000"></line>
+<line x1="112" y1="204" x2="121" y2="204" stroke="#A8DDD2"></line>
+<line x1="127" y1="165" x2="147" y2="165" stroke="#2B54C8"></line>
+<line x1="148" y1="130" x2="155" y2="130" stroke="#E6B000"></line>
+<line x1="157" y1="204" x2="168" y2="204" stroke="#A8DDD2"></line>
+<line x1="169" y1="130" x2="176" y2="130" stroke="#E6B000"></line>
+<line x1="179" y1="247" x2="191" y2="247" stroke="#6CC1B6"></line>
+<line x1="192" y1="204" x2="205" y2="204" stroke="#A8DDD2"></line>
+<line x1="210" y1="130" x2="218" y2="130" stroke="#E6B000"></line>
+<line x1="223" y1="204" x2="232" y2="204" stroke="#A8DDD2"></line>
+<line x1="232" y1="130" x2="240" y2="130" stroke="#E6B000"></line>
+<line x1="241" y1="165" x2="256" y2="165" stroke="#2B54C8"></line>
+<line x1="256" y1="130" x2="264" y2="130" stroke="#E6B000"></line>
+<line x1="265" y1="204" x2="276" y2="204" stroke="#A8DDD2"></line>
+<line x1="279" y1="247" x2="286" y2="247" stroke="#6CC1B6"></line>
+<line x1="299" y1="204" x2="316" y2="204" stroke="#A8DDD2"></line>
+<line x1="320" y1="165" x2="327" y2="165" stroke="#2B54C8"></line>
+<line x1="331" y1="130" x2="339" y2="130" stroke="#E6B000"></line>
+</g>
+</svg>
+<div style="position:absolute;left:41px;top:264px;font-size:12px;color:#4A6572">10:30p</div>
+<div style="position:absolute;left:163px;top:264px;font-size:12px;color:#4A6572">2:30a</div>
+<div style="position:absolute;right:19px;top:264px;font-size:12px;color:#4A6572">6:30a</div>
+<div style="position:absolute;left:41px;top:279px;font-size:12.5px;font-weight:600;color:#1F3F47">Time you got to bed</div>
+<div style="position:absolute;right:19px;top:279px;font-size:12.5px;font-weight:600;color:#1F3F47">Time out of bed</div>
+</div>
+
+<!-- What stood out card -->
+<div style="position:relative;flex:0 0 358px;scroll-snap-align:start;height:335px;border:1px solid var(--color-line);border-radius:20px;box-sizing:border-box;background:var(--color-surface);overflow:hidden">
+<div class="ct-b" style="position:absolute;left:16px;top:16px;font-family:var(--font-heading);font-size:19px;font-weight:500;color:#1F3F47">What stood out</div>
+<div style="position:absolute;left:16px;top:56px;width:158px;height:262px;border-radius:14px;background:#EAF8F4;box-sizing:border-box;padding:16px 12px">
+<div style="font-size:11px;font-weight:600;letter-spacing:0.02em;color:#0B7A80">BETTER THAN USUAL</div>
+<div style="margin-top:16px;font-size:13.5px;font-weight:600;color:#1F3F47">Deep sleep</div>
+<div style="margin-top:3px;font-size:13.5px;color:#4A6572">1h 22m (+14m)</div>
+<div style="margin-top:14px;font-size:13.5px;font-weight:600;color:#1F3F47">Consistency</div>
+<div style="margin-top:3px;font-size:13.5px;color:#4A6572">91% (+6)</div>
+<div style="margin-top:14px;font-size:13.5px;font-weight:600;color:#1F3F47">Time asleep</div>
+<div style="margin-top:3px;font-size:13.5px;color:#4A6572">8h (+1h)</div>
+</div>
+<div style="position:absolute;left:182px;top:56px;width:158px;height:262px;border-radius:14px;background:#FDF6E3;box-sizing:border-box;padding:16px 12px">
+<div style="font-size:11px;font-weight:600;letter-spacing:0.02em;color:#9A5B00">WORSE THAN USUAL</div>
+<div style="margin-top:16px;font-size:13.5px;font-weight:600;color:#1F3F47">HRV</div>
+<div style="margin-top:3px;font-size:13.5px;color:#4A6572">38ms (-12)</div>
+<div style="margin-top:14px;font-size:13.5px;font-weight:600;color:#1F3F47">Resting HR</div>
+<div style="margin-top:3px;font-size:13.5px;color:#4A6572">62bpm (+5)</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showDots }}" hint-placeholder-val="{{ true }}">
+<div class="{{ revealClass }}" style="animation-delay:2.25s;display:flex;justify-content:center;gap:8px;margin-top:16px"><span style="width:8px;height:8px;border-radius:50%;background:{{dot0}}"></span><span style="width:8px;height:8px;border-radius:50%;background:{{dot1}}"></span><span style="width:8px;height:8px;border-radius:50%;background:{{dot2}}"></span><span style="width:8px;height:8px;border-radius:50%;background:{{dot3}}"></span></div>
+</sc-if>
+
+<sc-if value="{{ showReadiness }}" hint-placeholder-val="{{ false }}">
+<div class="reveal dr-wrap" style="margin:32px 20px 0;animation-delay:2.4s">
+<sc-if value="{{ isEditorial }}" hint-placeholder-val="{{ true }}">
+<div style="font-family:var(--font-heading);font-size:22px;margin-bottom:6px">What’s pulling readiness down</div>
+</sc-if>
+<sc-if value="{{ isOriginal }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:11px;font-weight:600;letter-spacing:0.06em;color:#56656B;margin-bottom:6px">PULLING READINESS DOWN</div>
+</sc-if>
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-top:1px solid var(--color-line)"><span class="dr-name" style="font-size:15px;color:#4A5A60">HRV</span><span class="dr-val" style="font-family:var(--font-heading);font-size:22px;color:var(--color-blueberry)">38ms <span class="dr-note" style="font-family:var(--font-body);font-size:13px;color:#56656B">(-12)</span></span></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-top:1px solid var(--color-line)"><span class="dr-name" style="font-size:15px;color:#4A5A60">Resting HR</span><span class="dr-val" style="font-family:var(--font-heading);font-size:22px;color:var(--color-blueberry)">62bpm <span class="dr-note" style="font-family:var(--font-body);font-size:13px;color:#56656B">(+5)</span></span></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-top:1px solid var(--color-line)"><span class="dr-name" style="font-size:15px;color:#4A5A60">Awakenings</span><span class="dr-val" style="font-family:var(--font-heading);font-size:22px;color:var(--color-blueberry)">7 <span class="dr-note" style="font-family:var(--font-body);font-size:13px;color:#56656B">(usually 2)</span></span></div>
+<div style="border-top:1px solid var(--color-line)"></div>
+</div>
+</sc-if>
+<sc-if value="{{ showRest }}" hint-placeholder-val="{{ true }}">
+<div class="{{ revealClass }}" style="animation-delay:2.5s;display:flex;justify-content:center;margin-top:20px">
+<button onClick="{{ openChat }}" style="display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 24px 0 18px;border:1px solid #CFD6D6;border-radius:9999px;background:var(--color-surface);font-size:16px;font-weight:500;box-shadow:0 1px 4px rgba(16,38,46,0.08)"><img src="./assets/407588a909a488b894003cb8d7fd00e0.png" alt="" style="width:22px;height:22px;display:block">Explore my sleep patterns</button>
+</div>
+
+<div class="{{ revealClass }} en-wrap" style="animation-delay:2.55s;margin:32px 20px 0;padding:22px 0 0;border-top:1px solid var(--color-rule)">
+<div class="en-h" style="font-family:var(--font-heading);font-size:24px;line-height:1.2;letter-spacing:-0.01em">How’s your energy this morning?</div>
+<div style="margin-top:4px;font-size:13px;line-height:1.4;color:#56656B">Tag it so your insights can learn what works for you.</div>
+<div style="margin-top:14px;display:flex;gap:6px">
+<sc-for list="{{ energyOpts }}" as="e" hint-placeholder-count="5">
+<button onClick="{{ e.pick }}" aria-pressed="{{ e.pressed }}" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:11px 0 10px;border-radius:12px;border:1.5px solid {{ e.bd }};background:{{ e.bg }};color:{{ e.fg }};font-size:12.5px;font-weight:500"><span style="display:block;width:26px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px;box-sizing:border-box"><span style="display:block;height:100%;width:{{ e.fillW }};background:currentColor;border-radius:2px"></span></span><span>{{ e.label }}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{ hasEnergy }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:12px;font-size:13px;font-weight:500;color:var(--color-lagoon)">{{ energyNote }}</div>
+</sc-if>
+</div>
+<div class="{{ revealClass }} rc-wrap" style="animation-delay:2.6s;margin:32px 20px 0;padding:22px 0 0;border-top:1px solid var(--color-rule)">
+<div class="rc-label" style="font-size:10.5px;font-weight:600;letter-spacing:0.14em;color:#56656B;text-transform:uppercase">Today’s recommendation</div>
+<div class="rc-body" style="margin-top:14px;font-family:var(--font-heading);font-size:26px;line-height:1.22;letter-spacing:-0.01em">Your HRV is down and your resting heart rate is up, so keep today gentle. Try an easy walk instead of a hard workout.</div>
+<div class="rc-ch" style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:12px;border:1px solid var(--color-rule);background:var(--color-surface)">
+<div><div style="font-size:10px;font-weight:600;letter-spacing:0.04em;color:var(--color-lagoon)">CHALLENGE</div><div style="margin-top:4px;font-size:14px">Take a 20 minute easy walk</div></div>
+<button style="height:30px;padding:0 16px;border:none;border-radius:9999px;background:var(--color-lagoon);color:#fff;font-size:14px;font-weight:600">Add</button>
+</div>
+</div>
+
+</sc-if>
+
+
+
+<div class="{{ revealClass }}" style="animation-delay:2.65s;padding:16px 16px 0">
+<button onClick="{{ closeSheet }}" style="display:block;width:100%;height:58px;border:none;border-radius:9999px;background:var(--color-lagoon);color:#fff;font-size:19px;font-weight:600">Ready to start my day</button>
+</div>
+<div style="display:flex;justify-content:center;padding:24px 0 8px"><span style="width:134px;height:5px;border-radius:3px;background:var(--color-blueberry)"></span></div>
+</div>
+</sc-if>
+
+
+<!-- HEALTH TAB -->
+<sc-if value="{{ showHealth }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:15;background:#F6F6F6;overflow:hidden">
+<div class="scroll" style="position:absolute;inset:0;overflow-y:auto;padding-bottom:130px">
+<div style="background:#fff;padding:0 16px">
+<div style="display:flex;justify-content:space-between;align-items:center;height:48px;padding:6px 2px 0 2px;box-sizing:border-box"><span style="font-size:16px;font-weight:600">9:41</span><svg width="68" height="12" viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1" fill="#10262E"></rect><rect x="5" y="5" width="3" height="7" rx="1" fill="#10262E"></rect><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#10262E"></rect><rect x="15" y="0" width="3" height="12" rx="1" fill="#10262E"></rect><path d="M26 4.2a7.6 7.6 0 0 1 10 0M28.2 6.6a4.5 4.5 0 0 1 5.6 0" stroke="#10262E" stroke-width="1.8" fill="none" stroke-linecap="round"></path><circle cx="31" cy="9.5" r="1.4" fill="#10262E"></circle><rect x="42" y="0.5" width="22" height="11" rx="3.5" fill="#10262E"></rect><rect x="65" y="4" width="2" height="4" rx="1" fill="#10262E"></rect></svg></div>
+<h1 style="margin:14px 0 0;font-family:var(--font-heading);font-weight:400;font-size:26px;line-height:32px">Health</h1>
+<div style="display:flex;gap:24px;margin-top:14px;font-size:14px;font-weight:500">
+<span style="padding-bottom:10px;color:#0B6F72;font-weight:600;border-bottom:2px solid #0B6F72">Metrics</span><span style="color:#5A6A70">Health Report</span><span style="color:#5A6A70">Focus Areas</span></div>
+</div>
+<div style="border-top:1px solid #E3E3E3"></div>
+<div style="display:flex;gap:8px;overflow:hidden;padding:20px 0 0 16px"><span style="flex:0 0 auto;padding:7px 14px;border-radius:9999px;font-size:14px;font-weight:500;color:#10262E;border:1px solid #0B6F72;background:#DDF0EC">Overview</span><span style="flex:0 0 auto;padding:7px 14px;border-radius:9999px;font-size:14px;font-weight:400;color:#10262E;border:1px solid #D5D5D5;background:#fff">Body comp</span><span style="flex:0 0 auto;padding:7px 14px;border-radius:9999px;font-size:14px;font-weight:400;color:#10262E;border:1px solid #D5D5D5;background:#fff">Nutrition</span><span style="flex:0 0 auto;padding:7px 14px;border-radius:9999px;font-size:14px;font-weight:400;color:#10262E;border:1px solid #D5D5D5;background:#fff">Activity</span></div>
+<div style="padding:0 16px">
+<p style="margin:26px 0 0;font-family:var(--font-heading);font-weight:400;font-size:20px;line-height:26px;color:#10262E">Your body’s recovery signals are lower than normal. This could be related to the intense cycling workout you logged yesterday.</p>
+<div style="display:flex;gap:8px;overflow:hidden;margin:16px -16px 0 0"><span style="flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:10px 14px 10px 12px;border-radius:9999px;border:1px solid #D9D9D9;background:#fff;font-size:14px"><img src="./assets/407588a909a488b894003cb8d7fd00e0.png" alt="" style="width:16px;height:16px;display:block">Why did my workout effect my recovery?</span><span style="flex:0 0 auto;padding:10px 14px;border-radius:9999px;border:1px solid #D9D9D9;background:#fff;font-size:14px">How</span></div>
+<div style="font-size:16px;font-weight:600;margin:30px 0 10px;color:#10262E">Your body</div><div style="background:#fff;border-radius:16px;box-shadow:0 1px 5px rgba(16,38,46,0.1);box-sizing:border-box;display:flex;align-items:center;padding:22px 20px;gap:4px"><span class="orb" aria-hidden="true" style="width:60px;height:63px;margin-left:24px;"></span><div style="flex:1;margin-left:22px"><div style="font-size:13px;font-weight:600">Readiness</div><div style="margin-top:4px;display:flex;align-items:center;gap:6px;font-family:var(--font-body);font-weight:400;font-size:28px;line-height:1.15">5<span style="font-size:14px;margin-left:-3px">/10</span><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 3l5 5 3-3 6 6M12 11h5V6" stroke="#10262E" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div style="margin-top:6px;font-size:12px;color:#5A5A5A">last 7-day average: 7</div></div><span style="width:32px;height:32px;border-radius:50%;border:1px solid #D9D9D9;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div><div style="font-size:16px;font-weight:600;margin:34px 0 8px;color:#10262E">Activity highlights</div><div style="font-size:14px;line-height:20px;color:#4A4A4A;margin-bottom:14px">Activity session duration is up 5% this week, but steps are down 10%</div>
+<div style="display:flex;gap:12px"><div style="background:#fff;border-radius:16px;box-shadow:0 1px 5px rgba(16,38,46,0.1);box-sizing:border-box;padding:16px 16px 14px;flex:1 1 0;min-width:0"><div style="font-size:13px;font-weight:600">Steps</div><div style="margin-top:6px;font-family:var(--font-body);font-weight:400;font-size:32px;line-height:1.15;letter-spacing:-0.3px">2,980<span style="font-family:var(--font-body);font-size:16px;color:#2B3B41"> </span></div><div style="position:relative;height:64px;width:134px;margin-top:10px"><div style="position:absolute;left:-4px;right:-4px;bottom:38px;border-top:1px dashed #1F1F1F"></div><div style="position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between"><div style="width:14px;height:58px;background:#F4533C;border-radius:4px 4px 0 0"></div><div style="width:14px;height:56px;background:#F4533C;border-radius:4px 4px 0 0"></div><div style="width:14px;height:40px;background:#F4533C;border-radius:4px 4px 0 0"></div><div style="width:14px;height:24px;background:#F4533C;border-radius:4px 4px 0 0"></div><div style="width:14px;height:58px;background:#F4533C;border-radius:4px 4px 0 0"></div><div style="width:14px;height:32px;background:#F4533C;border-radius:4px 4px 0 0"></div><div style="width:14px;height:58px;background:#F4533C;border-radius:4px 4px 0 0"></div></div></div><div style="display:flex;justify-content:space-between;width:134px;margin-top:6px;font-size:11px;font-weight:500;color:#2B3B41"><span style="width:14px;text-align:center">S</span><span style="width:14px;text-align:center">M</span><span style="width:14px;text-align:center">T</span><span style="width:14px;text-align:center">W</span><span style="width:14px;text-align:center">T</span><span style="width:14px;text-align:center">F</span><span style="width:14px;text-align:center">S</span></div></div><div style="background:#fff;border-radius:16px;box-shadow:0 1px 5px rgba(16,38,46,0.1);box-sizing:border-box;padding:16px 16px 14px;flex:1 1 0;min-width:0"><div style="font-size:13px;font-weight:600">Activity sessions</div><div style="margin-top:6px;font-family:var(--font-body);font-weight:400;font-size:32px;line-height:1.15;letter-spacing:-0.3px">85<span style="font-family:var(--font-body);font-size:16px;color:#2B3B41"> min</span></div><div style="position:relative;height:64px;width:134px;margin-top:10px"><div style="position:absolute;left:-4px;right:-4px;bottom:30px;border-top:1px dashed #1F1F1F"></div><div style="position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between"><div style="width:14px;height:40px;background:#B03A2B;border-radius:4px 4px 0 0"></div><div style="width:14px;height:34px;background:#B03A2B;border-radius:4px 4px 0 0"></div><div style="width:14px;height:16px;background:#B03A2B;border-radius:4px 4px 0 0"></div><div style="width:14px;height:24px;background:#B03A2B;border-radius:4px 4px 0 0"></div><div style="width:14px;height:40px;background:#B03A2B;border-radius:4px 4px 0 0"></div><div style="width:14px;height:32px;background:#B03A2B;border-radius:4px 4px 0 0"></div><div style="width:14px;height:10px;background:#B03A2B;border-radius:4px 4px 0 0"></div></div></div><div style="display:flex;justify-content:space-between;width:134px;margin-top:6px;font-size:11px;font-weight:500;color:#2B3B41"><span style="width:14px;text-align:center">S</span><span style="width:14px;text-align:center">M</span><span style="width:14px;text-align:center">T</span><span style="width:14px;text-align:center">W</span><span style="width:14px;text-align:center">T</span><span style="width:14px;text-align:center">F</span><span style="width:14px;text-align:center">S</span></div></div></div>
+<div style="font-size:16px;font-weight:600;margin:36px 0 14px;color:#10262E">Body comp highlights</div><button onClick="{{ openWeight }}" aria-label="Open weight" style="display:block;width:100%;text-align:left;border:none;font-family:inherit;color:inherit;cursor:pointer;background:#fff;border-radius:16px;box-shadow:0 1px 5px rgba(16,38,46,0.1);box-sizing:border-box;padding:20px 16px 16px"><div style="font-size:13px;font-weight:600">Weight</div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px"><div><div style="font-family:var(--font-body);font-weight:400;font-size:32px;line-height:1.15">180<span style="font-family:var(--font-body);font-size:16px;color:#2B3B41"> lbs</span></div><div style="margin-top:6px;font-size:12px;color:#5A5A5A">Logged today</div></div><div style="position:relative;width:150px;height:84px">
+<svg width="150" height="62" viewBox="0 0 150 62" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE5DD"></stop><stop offset="1" stop-color="#EAF6F3"></stop></linearGradient></defs><polygon points="6,8 28,13 92,22 122,30 141,32 141,52 6,52" fill="url(#wg)"></polygon><polyline points="6,8 28,13 92,22 122,30 141,32" fill="none" stroke="#6CC1B6" stroke-width="1.4"></polyline><g fill="#fff" stroke="#6CC1B6" stroke-width="1.4"><circle cx="6" cy="8" r="3"></circle><circle cx="28" cy="13" r="3"></circle><circle cx="92" cy="22" r="3"></circle><circle cx="122" cy="30" r="3"></circle></g><circle cx="141" cy="32" r="3.5" fill="#0B6F72"></circle><line x1="28" y1="16" x2="28" y2="40" stroke="#10262E" stroke-width="1" stroke-dasharray="2 2"></line></svg>
+<span style="position:absolute;left:12px;top:40px;background:#0E3A40;color:#fff;border-radius:6px;padding:2px 5px;font-size:8px">0.2 mg</span>
+<span style="position:absolute;right:0;top:41px;font-size:8px;color:#5A6A70">150lb goal</span>
+<div style="position:absolute;left:0;right:0;top:62px;border-top:1px dashed #1F1F1F"></div>
+<div style="position:absolute;left:0;right:0;top:68px;display:flex;justify-content:space-between;font-size:11px;font-weight:500;color:#2B3B41"><span>F</span><span>S</span><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span></div>
+</div></div></button><div style="height:12px"></div><div style="background:#fff;border-radius:16px;box-shadow:0 1px 5px rgba(16,38,46,0.1);box-sizing:border-box;padding:20px 16px 16px"><div style="font-size:13px;font-weight:600">Compounded Semaglutide</div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px"><div><div style="font-family:var(--font-body);font-weight:400;font-size:32px;line-height:1.15">0.2<span style="font-family:var(--font-body);font-size:16px;color:#2B3B41"> mg (8 units)</span></div><div style="margin-top:6px;font-size:12px;color:#5A5A5A">Logged Monday</div></div><div style="position:relative;width:150px;height:84px">
+<svg width="150" height="62" viewBox="0 0 150 62" aria-hidden="true"><polyline points="4,14 40,16 80,18 100,26 146,28" fill="none" stroke="#6CC1B6" stroke-width="1.4"></polyline><circle cx="40" cy="16" r="3" fill="#fff" stroke="#10262E" stroke-width="1.2"></circle><line x1="40" y1="19" x2="40" y2="40" stroke="#10262E" stroke-width="1" stroke-dasharray="2 2"></line></svg>
+<span style="position:absolute;left:4px;top:-6px;font-size:8px;color:#5A6A70">185 lbs</span>
+<span style="position:absolute;left:24px;top:40px;background:#0E3A40;color:#fff;border-radius:6px;padding:2px 5px;font-size:8px">0.2 mg</span>
+<div style="position:absolute;left:0;right:0;top:68px;display:flex;justify-content:space-between;font-size:11px;font-weight:500;color:#2B3B41"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+</div></div></div><div style="font-size:16px;font-weight:600;margin:36px 0 8px;color:#10262E">Sleep highlights</div><div style="font-size:14px;line-height:22px;color:#2B2B2B;margin-bottom:14px">Your comprehensive sleep score is 8 out of 10, indicating a good night's rest that supports your body's recovery.</div>
+<div style="background:#fff;border-radius:16px;box-shadow:0 1px 5px rgba(16,38,46,0.1);box-sizing:border-box;display:flex;align-items:center;padding:22px 20px;gap:4px"><span class="orb" aria-hidden="true" style="width:60px;height:63px;margin-left:24px;"></span><div style="flex:1;margin-left:22px"><div style="font-size:13px;font-weight:600">Sleep · Mon, Oct 26</div><div style="margin-top:4px;display:flex;align-items:center;gap:6px;font-family:var(--font-body);font-weight:400;font-size:28px;line-height:1.15">8<span style="font-size:14px;margin-left:-3px">/10</span><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 11l5-5 3 3 6-6M12 3h5v5" stroke="#10262E" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div style="margin-top:6px;font-size:12px;color:#5A5A5A">last 7-day average: 7</div></div><span style="width:32px;height:32px;border-radius:50%;border:1px solid #D9D9D9;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div><div style="display:flex;gap:12px;margin-top:12px"><div style="background:#fff;border-radius:16px;box-shadow:0 1px 5px rgba(16,38,46,0.1);box-sizing:border-box;padding:16px 16px 14px;flex:1 1 0;min-width:0"><div style="font-size:13px;font-weight:600">Sleep efficiency</div><div style="margin-top:6px;font-family:var(--font-body);font-weight:400;font-size:32px;line-height:1.15;letter-spacing:-0.3px">88<span style="font-family:var(--font-body);font-size:16px;color:#2B3B41"> %</span></div><div style="position:relative;height:64px;width:134px;margin-top:10px"><div style="position:absolute;left:-4px;right:-4px;bottom:34px;border-top:1px dashed #1F1F1F"></div><div style="position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between"><div style="width:14px;height:38px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:24px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:28px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:26px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:14px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:48px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:40px;background:#0A6F72;border-radius:4px 4px 0 0"></div></div></div><div style="display:flex;justify-content:space-between;width:134px;margin-top:6px;font-size:11px;font-weight:500;color:#2B3B41"><span style="width:14px;text-align:center">S</span><span style="width:14px;text-align:center">M</span><span style="width:14px;text-align:center">T</span><span style="width:14px;text-align:center">W</span><span style="width:14px;text-align:center">T</span><span style="width:14px;text-align:center">F</span><span style="width:14px;text-align:center">S</span></div></div><div style="background:#fff;border-radius:16px;box-shadow:0 1px 5px rgba(16,38,46,0.1);box-sizing:border-box;padding:16px 16px 14px;flex:1 1 0;min-width:0"><div style="font-size:13px;font-weight:600">Sleep consistency</div><div style="margin-top:6px;font-family:var(--font-body);font-weight:400;font-size:32px;line-height:1.15;letter-spacing:-0.3px">91<span style="font-family:var(--font-body);font-size:16px;color:#2B3B41"> %</span></div><div style="position:relative;height:64px;width:134px;margin-top:10px"><div style="position:absolute;left:-4px;right:-4px;bottom:34px;border-top:1px dashed #1F1F1F"></div><div style="position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between"><div style="width:14px;height:52px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:24px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:32px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:28px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:24px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:48px;background:#0A6F72;border-radius:4px 4px 0 0"></div><div style="width:14px;height:56px;background:#0A6F72;border-radius:4px 4px 0 0"></div></div></div><div style="display:flex;justify-content:space-between;width:134px;margin-top:6px;font-size:11px;font-weight:500;color:#2B3B41"><span style="width:14px;text-align:center">S</span><span style="width:14px;text-align:center">M</span><span style="width:14px;text-align:center">T</span><span style="width:14px;text-align:center">W</span><span style="width:14px;text-align:center">T</span><span style="width:14px;text-align:center">F</span><span style="width:14px;text-align:center">S</span></div></div></div>
+</div>
+</div>
+<div style="position:absolute;left:17px;right:17px;bottom:28px;height:64px;border-radius:9999px;background:#fff;box-shadow:0 2px 14px rgba(16,38,46,0.16);display:flex;align-items:center;justify-content:space-around;padding:0 6px">
+<button onClick="{{ goToday }}" style="background:none;border:none;padding:0;color:inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11 6-1 10-5 11-11z" fill="none" stroke="#10262E" stroke-width="1.7" stroke-linejoin="round"></path></svg>Today</button>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px;font-weight:600;color:#C8391F"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g fill="#C8391F"><rect x="2" y="15" width="5.5" height="9" rx="2.7"></rect><rect x="10.2" y="8" width="5.5" height="16" rx="2.7"></rect><rect x="18.5" y="2" width="5.5" height="22" rx="2.7"></rect></g></svg>Health</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6be3c1634325b21267f20b3efd2224a6.png" alt="" style="width:27px;height:27px;display:block">Care</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6d9e6fbdfa8011bc3d775686a88220ca.png" alt="" style="width:28px;height:26px;display:block">Explore</div>
+</div>
+</div>
+</sc-if>
+
+
+<!-- WEIGHT PAGE -->
+<sc-if value="{{ showWeight }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:16;background:#F3F3F3;overflow:hidden">
+<div class="scroll" style="position:absolute;inset:0;overflow-y:auto;padding-bottom:70px">
+<div style="background:#fff;padding:0 16px">
+<div style="display:flex;justify-content:space-between;align-items:center;height:48px;padding:6px 2px 0 2px;box-sizing:border-box"><span style="font-size:16px;font-weight:600">9:41</span><svg width="68" height="12" viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1" fill="#10262E"></rect><rect x="5" y="5" width="3" height="7" rx="1" fill="#10262E"></rect><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#10262E"></rect><rect x="15" y="0" width="3" height="12" rx="1" fill="#10262E"></rect><path d="M26 4.2a7.6 7.6 0 0 1 10 0M28.2 6.6a4.5 4.5 0 0 1 5.6 0" stroke="#10262E" stroke-width="1.8" fill="none" stroke-linecap="round"></path><circle cx="31" cy="9.5" r="1.4" fill="#10262E"></circle><rect x="42" y="0.5" width="22" height="11" rx="3.5" fill="#10262E"></rect><rect x="65" y="4" width="2" height="4" rx="1" fill="#10262E"></rect></svg></div>
+<div style="position:relative;height:46px;display:flex;align-items:center;justify-content:center"><button onClick="{{ closeWeight }}" aria-label="Back" style="position:absolute;left:0;top:0;height:46px;width:40px;display:flex;align-items:center;background:none;border:none;padding:0"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" stroke="#10262E" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><span style="font-size:16px;font-weight:600">Weight</span></div>
+</div>
+<div style="padding:17px 17px 0">
+<div style="display:flex;align-items:center;height:37px;border-radius:9999px;background:#E3E3E3;padding:2px;box-sizing:border-box"><span style="flex:0 0 73px;height:33px;border-radius:9999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.15);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#10262E">W</span><span style="flex:1;display:flex;justify-content:space-around;font-size:14px;color:#6A6A6A"><span>M</span><span>6M</span><span>Y</span><span>All</span></span></div>
+<div style="display:flex;align-items:center;justify-content:space-between;height:39px;margin-top:18px;border:1px solid #DADADA;border-radius:9999px;padding:0 4px;box-sizing:border-box"><span style="width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.15);display:flex;align-items:center;justify-content:center"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M15 7H2M7 1.5L1.5 7 7 12.500" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span style="font-size:14px;font-weight:600;color:#10262E">August 4 - August 10, 2026</span><span style="width:32px;height:32px;display:flex;align-items:center;justify-content:center"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 7h13M9 1.500L14.500 7 9 12.500" stroke="#B5B5B5" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+<div style="position:relative;height:351px;margin-top:17px;background:#fff;border-radius:16px;box-shadow:0 1px 6px rgba(16,38,46,0.1)">
+<div style="position:absolute;left:17px;top:20px;font-size:36px;line-height:42px;color:#10262E">180<span style="font-size:16px;margin-left:5px">lbs</span></div>
+<div style="position:absolute;left:17px;top:59px;font-size:14px;line-height:20px;color:#6A6A6A">Today</div>
+<div style="position:absolute;right:17px;top:17px;height:25px;display:flex;align-items:center;gap:5px;padding:0 9px;border-radius:6px;background:#DDEBD1;font-size:13px;font-weight:600;color:#2E6A11"><svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><path d="M6 1v10M1.500 6.500L6 11l4.500-4.500" stroke="#2E6A11" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>1% vs. prior week</div>
+<svg width="356" height="351" viewBox="0 0 356 351" style="position:absolute;left:0;top:0;font-family:var(--font-body)" aria-hidden="true"><line x1="50" y1="109" x2="344" y2="109" stroke="#E6E6E6"></line><line x1="50" y1="163" x2="344" y2="163" stroke="#E6E6E6"></line><line x1="50" y1="217" x2="344" y2="217" stroke="#E6E6E6"></line><line x1="50" y1="278" x2="344" y2="278" stroke="#E3E3E3"></line><line x1="50" y1="109" x2="50" y2="278" stroke="#BDBDBD"></line><line x1="50" y1="250" x2="344" y2="250" stroke="#1F1F1F" stroke-width="1.3" stroke-dasharray="5 4"></line><text x="44" y="113" text-anchor="end" font-size="12" fill="#4A4A4A">200</text><text x="44" y="167" text-anchor="end" font-size="12" fill="#4A4A4A">180</text><text x="44" y="221" text-anchor="end" font-size="12" fill="#4A4A4A">160</text><text x="53" y="242" font-size="12" fill="#5A5A5A">150 lb goal</text><polyline points="70,142 113,150 155,125 197,116 239,120 281,145 323,163" fill="none" stroke="#0E7C80" stroke-width="2.2" stroke-linejoin="round"></polyline><circle cx="70" cy="142" r="4.6" fill="#fff" stroke="#0E7C80" stroke-width="2.2"></circle><text x="70" y="130" text-anchor="middle" font-size="12" font-weight="600" fill="#0E7C80">188</text><text x="70" y="299" text-anchor="middle" font-size="12" fill="#5A5A5A">Tue 4</text><circle cx="113" cy="150" r="4.6" fill="#fff" stroke="#0E7C80" stroke-width="2.2"></circle><text x="113" y="138" text-anchor="middle" font-size="12" font-weight="600" fill="#0E7C80">183</text><text x="113" y="299" text-anchor="middle" font-size="12" fill="#5A5A5A">Wed 5</text><circle cx="155" cy="125" r="4.6" fill="#fff" stroke="#0E7C80" stroke-width="2.2"></circle><text x="155" y="113" text-anchor="middle" font-size="12" font-weight="600" fill="#0E7C80">190</text><text x="155" y="299" text-anchor="middle" font-size="12" fill="#5A5A5A">Thu 6</text><circle cx="197" cy="116" r="4.6" fill="#fff" stroke="#0E7C80" stroke-width="2.2"></circle><text x="197" y="105" text-anchor="middle" font-size="12" font-weight="600" fill="#0E7C80">198</text><text x="197" y="299" text-anchor="middle" font-size="12" fill="#5A5A5A">Fri 7</text><circle cx="239" cy="120" r="4.6" fill="#fff" stroke="#0E7C80" stroke-width="2.2"></circle><text x="239" y="109" text-anchor="middle" font-size="12" font-weight="600" fill="#0E7C80">196</text><text x="239" y="299" text-anchor="middle" font-size="12" fill="#5A5A5A">Sat 8</text><circle cx="281" cy="145" r="4.6" fill="#fff" stroke="#0E7C80" stroke-width="2.2"></circle><text x="281" y="134" text-anchor="middle" font-size="12" font-weight="600" fill="#0E7C80">185</text><text x="281" y="299" text-anchor="middle" font-size="12" fill="#5A5A5A">Sun 9</text><circle cx="323" cy="163" r="4.6" fill="#fff" stroke="#0E7C80" stroke-width="2.2"></circle><text x="323" y="152" text-anchor="middle" font-size="12" font-weight="600" fill="#0E7C80">180</text><text x="323" y="299" text-anchor="middle" font-size="12" fill="#5A5A5A">Mon 10</text><line x1="17" y1="327" x2="34" y2="327" stroke="#1F1F1F" stroke-width="2" stroke-dasharray="1.6 1.6"></line><text x="40" y="331" font-size="12" font-weight="600" fill="#4A4A4A">Target goal weight: <tspan fill="#3B7A12">150 lb</tspan></text></svg></div>
+<div style="margin-top:17px;height:45px;border-radius:9999px;background:#05727A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:600">Log weight</div>
+<h2 style="margin:38px 0 16px;font-family:var(--font-heading);font-weight:400;font-size:21px;line-height:26px;color:#10262E">Learn more about your weight</h2>
+<div style="display:flex;gap:12px;margin-right:-17px;overflow:hidden"><div style="flex:0 0 166px;width:166px"><img src="./assets/5e7797501548c1607be90eebc3c24051.jpg" alt="" style="width:100%;height:166px;object-fit:cover;border-radius:12px;display:block"><div style="margin-top:12px;font-size:17px;line-height:25px;font-weight:600;color:#10262E">Understanding your eating habits</div><div style="margin-top:6px;font-size:14px;color:#5A5A5A">5 mins</div></div><div style="flex:0 0 166px;width:166px"><img src="./assets/9ce72a6d5b2c355da32a57f0d770a5b7.jpg" alt="" style="width:100%;height:166px;object-fit:cover;border-radius:12px;display:block"><div style="margin-top:12px;font-size:17px;line-height:25px;font-weight:600;color:#10262E">The science behind metabolic supplements</div><div style="margin-top:6px;font-size:14px;color:#5A5A5A">5 mins</div></div><div style="flex:0 0 166px;width:166px;display:flex;flex-direction:column"><img src="./assets/928c36f4841367cbbb51dcc4bec78093.jpg" alt="" style="width:15px;height:166px;border-radius:12px 0 0 12px;display:block"><div style="margin-top:12px;font-size:17px;line-height:25px;font-weight:600;color:#10262E">Ar</div><div style="margin-top:6px;font-size:14px;color:#5A5A5A">4 m</div></div></div>
+<h2 style="margin:38px 0 16px;font-family:var(--font-heading);font-weight:400;font-size:21px;line-height:26px;color:#10262E">Recommended challenges for you</h2>
+<div style="display:flex;align-items:center;height:94px;background:#fff;border-radius:16px;box-shadow:0 1px 6px rgba(16,38,46,0.12);padding:0 16px 0 10px;margin-bottom:17px"><img src="./assets/5b78838486cfa09c52d8fadf0727c034.png" alt="" style="width:82px;height:71px;object-fit:contain;display:block;flex:0 0 auto"><div style="flex:1;margin-left:10px;font-size:17px;line-height:25px;font-weight:600;color:#10262E">Eat fewer processed foods</div><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" style="flex:0 0 auto"><path d="M1.5 1.5L6 6l-4.500 4.500" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div style="display:flex;align-items:center;height:94px;background:#fff;border-radius:16px;box-shadow:0 1px 6px rgba(16,38,46,0.12);padding:0 16px 0 10px;margin-bottom:17px"><img src="./assets/33737a0b7a0ce90ba94d76a33b33892f.png" alt="" style="width:86px;height:56px;object-fit:contain;display:block;flex:0 0 auto"><div style="flex:1;margin-left:6px;font-size:17px;line-height:25px;font-weight:600;color:#10262E">Add more fiber each day</div><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" style="flex:0 0 auto"><path d="M1.5 1.5L6 6l-4.500 4.500" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></div>
+</div>
+</div>
+</sc-if>
+
+<!-- CHAT: landing -->
+<sc-if value="{{ showLanding }}" hint-placeholder-val="{{ false }}">
+<div class="slide-anim" style="position:absolute;inset:0;z-index:20;background:var(--color-offwhite);overflow:hidden">
+<button onClick="{{ backFromLanding }}" aria-label="Back" style="position:absolute;left:17px;top:56px;width:43px;height:43px;border-radius:50%;border:none;background:#fff;box-shadow:0 1px 4px rgba(16,38,46,0.14);display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4L6.5 10l6 6" stroke="#10262E" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<button aria-label="Help" style="position:absolute;right:17px;top:56px;width:43px;height:43px;border-radius:50%;border:none;background:#fff;box-shadow:0 1px 4px rgba(16,38,46,0.14);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="#10262E" stroke-width="1.6"></circle><path d="M8.3 8.6a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1.1-1.5 2.1M11 15.8v.1" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></button>
+<svg style="position:absolute;left:20px;top:168px" width="64" height="64" viewBox="0 0 64 64" aria-label="Assistant" role="img"><circle cx="32" cy="32" r="32" fill="#D3E0E8"></circle><circle cx="22" cy="31" r="3.2" fill="#3A1F1F"></circle><circle cx="42" cy="31" r="3.2" fill="#3A1F1F"></circle><circle cx="21" cy="30" r="0.9" fill="#fff"></circle><circle cx="41" cy="30" r="0.9" fill="#fff"></circle><path d="M28.5 37q3.500 2.500 7 0" stroke="#3A1F1F" stroke-width="1.5" fill="none" stroke-linecap="round"></path></svg>
+<h1 style="position:absolute;left:20px;right:20px;top:240px;margin:0;font-size:31px;line-height:1.15;font-weight:700;letter-spacing:-0.01em;color:var(--color-blueberry)">Alright Jenna, what are we working on?</h1>
+<p style="position:absolute;left:20px;right:60px;top:326px;margin:0;font-size:16px;line-height:1.5;color:var(--color-ink-2)">No fluff. Tell me where you’re stuck and I’ll tell you what I’d do.</p>
+<button style="position:absolute;left:20px;right:20px;top:437px;height:52px;border:none;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 18px;font-size:16px;font-weight:600;color:var(--color-blueberry);text-align:left">Log a meal<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" stroke="#2D6E73" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<button onClick="{{ openConvo }}" style="position:absolute;left:20px;right:20px;top:497px;height:52px;border:none;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 18px;font-size:16px;font-weight:600;color:var(--color-blueberry);text-align:left">I’m stuck, talk it through<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" stroke="#2D6E73" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<button style="position:absolute;left:20px;right:20px;top:557px;height:52px;border:none;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 18px;font-size:16px;font-weight:600;color:var(--color-blueberry);text-align:left">Plan my workout<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" stroke="#2D6E73" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div style="position:absolute;left:0;right:0;top:623px;bottom:0;background:#fff;border-radius:28px 28px 0 0"></div>
+<label for="situation" style="position:absolute;left:-9999px">What’s the situation?</label>
+<input id="situation" type="text" placeholder="What’s the situation?" style="position:absolute;left:20px;right:20px;top:648px;height:40px;border:none;outline:none;background:transparent;font-family:var(--font-body);font-size:17px;color:var(--color-blueberry)">
+<div style="position:absolute;left:17px;top:693px;display:flex;gap:8px">
+<button aria-label="Add" style="width:43px;height:43px;border-radius:50%;border:none;background:#EFEEE8;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="#10262E" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+<button aria-label="Dictate" style="width:43px;height:43px;border-radius:50%;border:none;background:#EFEEE8;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="7" y="2" width="6" height="11" rx="3" fill="none" stroke="#10262E" stroke-width="1.6"></rect><path d="M4 10a6 6 0 0 0 12 0M10 16v4" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></button>
+</div>
+<div style="position:absolute;left:17px;right:17px;bottom:28px;height:64px;border-radius:9999px;background:var(--color-surface);box-shadow:0 2px 14px rgba(16,38,46,0.16);display:flex;align-items:center;justify-content:space-around;padding:0 6px">
+<button onClick="{{ goToday }}" style="background:none;border:none;padding:0;color:inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px;font-weight:600;color:#C8391F"><img src="./assets/f41387544b2c429e41c28a4b0994b758.png" alt="" style="width:33px;height:29px;display:block">Today</button>
+<button onClick="{{ goHealth }}" style="background:none;border:none;padding:0;color:inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6b6ea27de907df14534d67d32b2bd8f0.png" alt="" style="width:28px;height:26px;display:block">Health</button>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6be3c1634325b21267f20b3efd2224a6.png" alt="" style="width:27px;height:27px;display:block">Care</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6d9e6fbdfa8011bc3d775686a88220ca.png" alt="" style="width:28px;height:26px;display:block">Explore</div>
+</div>
+</div>
+</sc-if>
+
+<!-- CHAT: conversation -->
+<sc-if value="{{ showConvo }}" hint-placeholder-val="{{ false }}">
+<div class="slide-anim" style="position:absolute;inset:0;z-index:20;background:var(--color-offwhite);overflow:hidden">
+<button onClick="{{ backFromConvo }}" aria-label="Back" style="position:absolute;left:17px;top:56px;width:43px;height:43px;border-radius:50%;border:none;background:#fff;box-shadow:0 1px 4px rgba(16,38,46,0.14);display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4L6.5 10l6 6" stroke="#10262E" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<button aria-label="Help" style="position:absolute;right:17px;top:56px;width:43px;height:43px;border-radius:50%;border:none;background:#fff;box-shadow:0 1px 4px rgba(16,38,46,0.14);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="#10262E" stroke-width="1.6"></circle><path d="M8.3 8.6a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1.1-1.5 2.1M11 15.8v.1" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></button>
+<div style="position:absolute;left:0;right:0;top:116px;display:flex;justify-content:center"><span style="background:#E6E2DA;border-radius:9999px;padding:6px 16px;font-size:14px;font-weight:600;color:#5F5A52">Tue, Nov 24</span></div>
+<div style="position:absolute;left:0;right:17px;top:161px;display:flex;justify-content:flex-end;align-items:flex-end;gap:12px">
+<span style="font-size:13px;color:#6B6B6B;padding-bottom:6px">3:20 PM</span>
+<div style="background:var(--color-chat);color:#fff;border-radius:22px;padding:15px 20px;font-size:16px;line-height:1.2">I’m stuck, talk it through</div>
+</div>
+<div style="position:absolute;left:24px;top:230px;font-size:13px;font-weight:600;color:#6B6B6B">Assistant</div>
+<div style="position:absolute;left:17px;top:252px;width:334px;box-sizing:border-box;background:#fff;border-radius:22px;padding:18px 20px;font-size:16px;line-height:1.45;color:var(--color-blueberry)">Alright, lay it on me. No filter needed. What’s going on?</div>
+<div style="position:absolute;left:0;right:0;top:536px;bottom:0;background:#fff;border-radius:28px 28px 0 0"></div>
+<label for="draft" style="position:absolute;left:-9999px">Your message</label>
+<textarea id="draft" readonly="" style="position:absolute;left:17px;right:17px;top:558px;height:130px;border:none;outline:none;resize:none;overflow:hidden;background:transparent;font-family:var(--font-body);font-size:17px;line-height:1.5;color:var(--color-blueberry);padding:0">I’ve been trying to lose weight for a while, but I feel like no matter what I do, my body isn’t responding the way it used to. I’m wondering if my hormones could be playing a role. How can I figure out</textarea>
+<div style="position:absolute;left:17px;top:692px;display:flex;gap:8px">
+<button aria-label="Add" style="width:43px;height:43px;border-radius:50%;border:none;background:#EFEEE8;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="#10262E" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+<button aria-label="Dictate" style="width:43px;height:43px;border-radius:50%;border:none;background:#EFEEE8;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="7" y="2" width="6" height="11" rx="3" fill="none" stroke="#10262E" stroke-width="1.6"></rect><path d="M4 10a6 6 0 0 0 12 0M10 16v4" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></button>
+</div>
+<button aria-label="Send" style="position:absolute;right:17px;top:692px;width:43px;height:43px;border-radius:50%;border:none;background:var(--color-chat);display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.500 9.500L10 4l5.500 5.500" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div style="position:absolute;left:17px;right:17px;bottom:28px;height:64px;border-radius:9999px;background:var(--color-surface);box-shadow:0 2px 14px rgba(16,38,46,0.16);display:flex;align-items:center;justify-content:space-around;padding:0 6px">
+<button onClick="{{ goToday }}" style="background:none;border:none;padding:0;color:inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px;font-weight:600;color:#C8391F"><img src="./assets/f41387544b2c429e41c28a4b0994b758.png" alt="" style="width:33px;height:29px;display:block">Today</button>
+<button onClick="{{ goHealth }}" style="background:none;border:none;padding:0;color:inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6b6ea27de907df14534d67d32b2bd8f0.png" alt="" style="width:28px;height:26px;display:block">Health</button>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6be3c1634325b21267f20b3efd2224a6.png" alt="" style="width:27px;height:27px;display:block">Care</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6d9e6fbdfa8011bc3d775686a88220ca.png" alt="" style="width:28px;height:26px;display:block">Explore</div>
+</div>
+</div>
+</sc-if>
+
+<!-- CHAT: sleep insights -->
+<sc-if value="{{ showSleepChat }}" hint-placeholder-val="{{ false }}">
+<div class="slide-anim" style="position:absolute;inset:0;z-index:20;background:var(--color-offwhite);overflow:hidden">
+<button onClick="{{ backFromSleep }}" aria-label="Back" style="position:absolute;left:17px;top:56px;width:43px;height:43px;border-radius:50%;border:none;background:#fff;box-shadow:0 1px 4px rgba(16,38,46,0.14);display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4L6.5 10l6 6" stroke="#10262E" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<button aria-label="Help" style="position:absolute;right:17px;top:56px;width:43px;height:43px;border-radius:50%;border:none;background:#fff;box-shadow:0 1px 4px rgba(16,38,46,0.14);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="#10262E" stroke-width="1.6"></circle><path d="M8.3 8.6a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1.1-1.5 2.1M11 15.8v.1" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></button>
+<div id="sleepScroll" class="scroll" style="position:absolute;left:0;right:0;top:112px;bottom:221px;overflow-y:auto;padding:0 17px 12px;display:flex;flex-direction:column;gap:8px">
+<div class="msg" style="display:flex;justify-content:center;margin-bottom:4px"><span style="background:#E6E2DA;border-radius:9999px;padding:6px 16px;font-size:14px;font-weight:600;color:#5F5A52">Tue, Nov 24</span></div>
+<div class="msg" style="animation-delay:.1s;display:flex;justify-content:flex-end;align-items:flex-end;gap:12px">
+<span style="font-size:13px;color:#6B6B6B;padding-bottom:6px">3:20 PM</span>
+<div style="background:var(--color-chat);color:#fff;border-radius:22px;padding:15px 20px;font-size:16px;line-height:1.2">Explore my sleep patterns</div>
+</div>
+<div class="msg" style="animation-delay:.5s;margin:6px 0 0 7px;font-size:13px;font-weight:600;color:#6B6B6B">Assistant</div>
+<div class="msg" style="animation-delay:.6s;align-self:flex-start;max-width:334px;box-sizing:border-box;background:#fff;border-radius:22px;padding:15px 18px;font-size:16px;line-height:1.45;color:var(--color-blueberry)">Here’s what stands out from last night.</div>
+<div class="msg" style="animation-delay:1.2s;align-self:flex-start;max-width:334px;box-sizing:border-box;background:#fff;border-radius:22px;padding:15px 18px;font-size:16px;line-height:1.45;color:var(--color-blueberry)">You slept 8 hrs, an hour more than your usual 7. But you woke up 7 times (usually 2), and your readiness is 4/10.</div>
+<div class="msg" style="animation-delay:1.9s;align-self:flex-start;max-width:334px;box-sizing:border-box;background:#fff;border-radius:22px;padding:15px 18px;font-size:16px;line-height:1.45;color:var(--color-blueberry)">Deep sleep was up 14m to 1h 22m. But your HRV dropped 12 to 38ms and resting HR is up 5 to 62bpm. That points to a body that needs rest.</div>
+<div class="msg" style="animation-delay:2.6s;align-self:flex-start;max-width:334px;box-sizing:border-box;background:#fff;border-radius:22px;padding:15px 18px;font-size:16px;line-height:1.45;color:var(--color-blueberry)">Late nights Thursday to Sunday may be why 8 hours didn’t recharge you. Where do you want to start?</div>
+<sc-for list="{{ msgs }}" as="m" hint-placeholder-count="2">
+<sc-if value="{{ m.isUser }}" hint-placeholder-val="{{ false }}">
+<div class="msg" style="display:flex;justify-content:flex-end;align-items:flex-end;gap:12px;margin-top:8px"><span style="font-size:13px;color:#6B6B6B;padding-bottom:6px">{{ m.time }}</span><div style="max-width:250px;background:var(--color-chat);color:#fff;border-radius:22px;padding:15px 20px;font-size:16px;line-height:1.3">{{ m.text }}</div></div>
+</sc-if>
+<sc-if value="{{ m.isWelli }}" hint-placeholder-val="{{ false }}">
+<div class="msg" style="align-self:flex-start;max-width:334px;box-sizing:border-box;background:#fff;border-radius:22px;padding:15px 18px;font-size:16px;line-height:1.45;color:var(--color-blueberry)">{{ m.text }}</div>
+</sc-if>
+</sc-for>
+<sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
+<div class="msg" style="align-self:flex-start;display:flex;gap:5px;background:#fff;border-radius:22px;padding:18px 20px" aria-label="Assistant is typing" role="status"><span style="width:7px;height:7px;border-radius:50%;background:#7A8A90;animation:dotBlink 1.2s infinite"></span><span style="width:7px;height:7px;border-radius:50%;background:#7A8A90;animation:dotBlink 1.2s .2s infinite"></span><span style="width:7px;height:7px;border-radius:50%;background:#7A8A90;animation:dotBlink 1.2s .4s infinite"></span></div>
+</sc-if>
+<div class="msg" style="animation-delay:3.2s;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
+<button onClick="{{ c.pick }}" style="border:1px solid #D9D5CC;border-radius:9999px;background:#fff;padding:10px 16px;font-size:14px;color:var(--color-blueberry)">{{ c.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="position:absolute;left:0;right:0;top:623px;bottom:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -2px 10px rgba(16,38,46,0.05)"></div>
+<label for="sleepq" style="position:absolute;left:-9999px">Ask about your sleep</label>
+<input id="sleepq" type="text" placeholder="Ask about your sleep" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" autocomplete="off" style="position:absolute;left:20px;right:20px;top:648px;height:40px;border:none;outline:none;background:transparent;font-family:var(--font-body);font-size:17px;color:var(--color-blueberry)">
+<sc-if value="{{ hasDraft }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ sendDraft }}" aria-label="Send" style="position:absolute;right:17px;top:693px;width:43px;height:43px;border-radius:50%;border:none;background:var(--color-chat);display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5L10 4l5.5 5.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</sc-if>
+<div style="position:absolute;left:17px;top:693px;display:flex;gap:8px">
+<button aria-label="Add" style="width:43px;height:43px;border-radius:50%;border:none;background:#EFEEE8;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="#10262E" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+<button aria-label="Dictate" style="width:43px;height:43px;border-radius:50%;border:none;background:#EFEEE8;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="7" y="2" width="6" height="11" rx="3" fill="none" stroke="#10262E" stroke-width="1.6"></rect><path d="M4 10a6 6 0 0 0 12 0M10 16v4" stroke="#10262E" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></button>
+</div>
+<div style="position:absolute;left:17px;right:17px;bottom:28px;height:64px;border-radius:9999px;background:var(--color-surface);box-shadow:0 2px 14px rgba(16,38,46,0.16);display:flex;align-items:center;justify-content:space-around;padding:0 6px">
+<button onClick="{{ goToday }}" style="background:none;border:none;padding:0;color:inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px;font-weight:600;color:#C8391F"><img src="./assets/f41387544b2c429e41c28a4b0994b758.png" alt="" style="width:33px;height:29px;display:block">Today</button>
+<button onClick="{{ goHealth }}" style="background:none;border:none;padding:0;color:inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6b6ea27de907df14534d67d32b2bd8f0.png" alt="" style="width:28px;height:26px;display:block">Health</button>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6be3c1634325b21267f20b3efd2224a6.png" alt="" style="width:27px;height:27px;display:block">Care</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:12px"><img src="./assets/6d9e6fbdfa8011bc3d775686a88220ca.png" alt="" style="width:28px;height:26px;display:block">Explore</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+<div aria-hidden="true" style="flex:0 0 260px;width:260px"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { tab: 'today', weight: false, styleMode: 'original', energy: null, variant: 'carousel', snapExit: false, snapGone: false, workoutExit: false, workoutGone: false, open: false, slide: 1, chat: 0, msgs: [], draft: '', typing: false, used: [] };
+this.drag = null;
+}
+sendText(raw) {
+const text = (raw || '').trim();
+if (!text || this.state.typing) return;
+const msgs = this.state.msgs.concat([{ role: 'user', text }]);
+this.setState({ msgs, draft: '', typing: true });
+this.toBottom();
+setTimeout(() => {
+this.setState({ msgs: msgs.concat([{ role: 'welli', text: this.replyFor(text) }]), typing: false });
+this.toBottom();
+}, 1300);
+}
+toBottom() {
+setTimeout(() => {
+const el = document.getElementById('sleepScroll');
+if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+}, 80);
+}
+replyFor(t) {
+const q = t.toLowerCase();
+if (/wak|awaken|night|interrupt/.test(q)) return 'Seven awakenings is five more than your usual 2. Going to bed later Thursday to Sunday may be part of it. A steadier bedtime closer to your usual 11pm is the first thing I’d try.';
+if (/schedule|bed|regular|routine|time/.test(q)) return 'Your usual is 11pm to 6am. Last night was 10:30p to 6:30a. Pick a bedtime and wake time you can hold, weekends included, and see if your readiness climbs from 4/10.';
+if (/hrv|heart|variab/.test(q)) return 'HRV is the small variation between heartbeats. Higher usually means you’re recovered. Yours is 38ms, down 12 from your usual.';
+if (/hr|rest|recover|ready|tired/.test(q)) return 'Your resting HR is 62bpm, up 5, and HRV is down 12. With readiness at 4/10, I’d go lighter today and aim for an earlier night.';
+return 'Based on last night, 8 hrs but 7 awakenings and readiness at 4/10, I’d keep today easy and aim for an earlier night. Want to dig into the awakenings or your schedule?';
+}
+renderVals() {
+const on = 'var(--color-blueberry)', off = 'var(--color-line)';
+const i = this.state.slide;
+const endDrag = (e) => {
+if (!this.drag) return;
+const el = e.currentTarget;
+const idx = Math.max(0, Math.min(3, Math.round(el.scrollLeft / 370)));
+this.drag = null;
+el.style.scrollSnapType = 'x mandatory';
+el.style.cursor = 'grab';
+el.scrollTo({ left: idx * 370, behavior: 'smooth' });
+};
+return {
+open: this.state.open,
+openSheet: () => {
+this.setState({ open: true, slide: 1, snapExit: true, snapGone: true });
+setTimeout(() => { const el = document.getElementById('carousel'); if (el) el.scrollLeft = 370; }, 0);
+},
+closeSheet: () => this.setState({ open: false }),
+dot0: i === 0 ? on : off,
+dot1: i === 1 ? on : off,
+dot2: i === 2 ? on : off,
+dot3: i === 3 ? on : off,
+onCarouselScroll: (e) => {
+const idx = Math.max(0, Math.min(3, Math.round(e.currentTarget.scrollLeft / 370)));
+if (idx !== this.state.slide) this.setState({ slide: idx });
+},
+onDown: (e) => {
+const el = e.currentTarget;
+this.drag = { x: e.clientX, left: el.scrollLeft };
+el.style.scrollSnapType = 'none';
+el.style.cursor = 'grabbing';
+},
+onMove: (e) => {
+if (!this.drag) return;
+e.currentTarget.scrollLeft = this.drag.left - (e.clientX - this.drag.x);
+},
+onUp: endDrag,
+showLanding: this.state.chat === 1,
+showConvo: this.state.chat === 2,
+showSnap: !this.state.snapGone,
+snapClass: this.state.snapExit ? 'card-out' : '',
+showWorkout: (this.state.snapExit || this.state.snapGone) && !this.state.workoutGone,
+workoutClass: this.state.workoutExit ? 'card-out' : 'rise-in',
+dismissSnap: () => {
+if (this.state.snapExit) return;
+this.setState({ snapExit: true });
+setTimeout(() => this.setState({ snapGone: true }), 420);
+},
+dismissWorkout: () => {
+if (this.state.workoutExit) return;
+this.setState({ workoutExit: true });
+setTimeout(() => this.setState({ workoutGone: true }), 320);
+},
+alts: [
+{ id: 'carousel', label: 'Readiness and sleep score at same level', desc: 'Four swipeable sleep cards. Current design.' },
+{ id: 'readiness', label: 'Readiness as hero', desc: 'Readiness is the hero, inside an animated circle. Sleep score is tertiary.' }
+].map((a) => {
+const on = this.state.variant === a.id;
+return {
+...a,
+pressed: on ? 'true' : 'false',
+bg: on ? '#FFFFFF' : 'transparent',
+bd: on ? '#05727A' : '#CFCBC1',
+pick: () => {
+this.setState({ variant: a.id, open: true, slide: 1, chat: 0, snapExit: true, snapGone: true });
+setTimeout(() => { const el = document.getElementById('carousel'); if (el) el.scrollLeft = 370; }, 0);
+}
+};
+}),
+showHealth: this.state.tab === 'health' && this.state.chat === 0,
+showWeight: this.state.weight && this.state.tab === 'health' && this.state.chat === 0,
+openWeight: () => this.setState({ weight: true }),
+closeWeight: () => this.setState({ weight: false }),
+goHealth: () => this.setState({ weight: false, tab: 'health', chat: 0, open: false }),
+goToday: () => this.setState({ weight: false, tab: 'today', chat: 0, open: false }),
+styleCls: this.state.styleMode === 'original' ? 'orig' : '',
+isEditorial: this.state.styleMode === 'editorial',
+isOriginal: this.state.styleMode === 'original',
+styleOpts: [{ id: 'original', label: 'Original' }, { id: 'editorial', label: 'Editorial' }].map((o) => {
+const on = this.state.styleMode === o.id;
+return {
+...o,
+pressed: on ? 'true' : 'false',
+bg: on ? '#FFFFFF' : 'transparent',
+fg: on ? '#10262E' : '#56656B',
+shadow: on ? '0 1px 3px rgba(16,38,46,0.18)' : 'none',
+pick: () => {
+this.setState({ styleMode: o.id, open: true, chat: 0, snapExit: true, snapGone: true });
+setTimeout(() => { const el = document.getElementById('carousel'); if (el) el.scrollLeft = 370; }, 0);
+}
+};
+}),
+energyOpts: [
+{ label: 'Drained', fillW: '12%', note: 'Noted. That matches your readiness of 4/10.' },
+{ label: 'Low', fillW: '35%', note: 'Noted. That matches your readiness of 4/10.' },
+{ label: 'Okay', fillW: '55%', note: 'Noted. A bit better than your readiness of 4/10 suggests.' },
+{ label: 'Good', fillW: '78%', note: 'Noted. Better than your readiness of 4/10 suggests.' },
+{ label: 'Great', fillW: '100%', note: 'Noted. Much better than your readiness of 4/10 suggests.' }
+].map((o, i) => {
+const on = this.state.energy === i;
+return {
+...o,
+pressed: on ? 'true' : 'false',
+bg: on ? '#05727A' : '#FFFFFF',
+fg: on ? '#FFFFFF' : '#10262E',
+bd: on ? '#05727A' : '#D9D5CC',
+pick: () => this.setState({ energy: on ? null : i })
+};
+}),
+hasEnergy: this.state.energy !== null,
+energyNote: this.state.energy === null ? '' : ['Noted. That matches your readiness of 4/10.', 'Noted. That matches your readiness of 4/10.', 'Noted. A bit better than your readiness of 4/10 suggests.', 'Noted. Better than your readiness of 4/10 suggests.', 'Noted. Much better than your readiness of 4/10 suggests.'][this.state.energy],
+sheetTop: this.state.variant === 'short' ? 330 : 36,
+showHead: this.state.variant === 'carousel',
+showReadiness: this.state.variant === 'readiness',
+showCards: this.state.variant !== 'short',
+showDots: true,
+showRest: this.state.variant !== 'short',
+cardsClass: this.state.variant === 'readiness' ? 'reveal' : '',
+revealClass: this.state.variant === 'readiness' ? 'reveal' : '',
+restart: () => {
+this.drag = null;
+this.setState({ weight: false, tab: 'today', energy: null, snapExit: false, snapGone: false, workoutExit: false, workoutGone: false, open: false, slide: 1, chat: 0, msgs: [], draft: '', typing: false, used: [] });
+},
+openChat: () => this.setState({ chat: 3, msgs: [], draft: '', typing: false, used: [] }),
+msgs: this.state.msgs.map((m) => ({ ...m, isUser: m.role === 'user', isWelli: m.role === 'welli', time: '3:21 PM' })),
+typing: this.state.typing,
+draft: this.state.draft,
+hasDraft: this.state.draft.trim().length > 0,
+onDraft: (e) => this.setState({ draft: e.target.value }),
+onKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.sendText(this.state.draft); } },
+sendDraft: () => this.sendText(this.state.draft),
+chips: ['Why am I waking up?', 'Fix my sleep schedule', 'What does HRV mean?']
+.filter((l) => !this.state.used.includes(l))
+.map((l) => ({ label: l, pick: () => { this.setState({ used: this.state.used.concat([l]) }); this.sendText(l); } })),
+showSleepChat: this.state.chat === 3,
+backFromSleep: () => this.setState({ chat: 0 }),
+openConvo: () => this.setState({ chat: 2 }),
+backFromLanding: () => this.setState({ chat: 0 }),
+backFromConvo: () => this.setState({ chat: 1 })
+};
+}
+}
+</script>
+</body>
+</html>
